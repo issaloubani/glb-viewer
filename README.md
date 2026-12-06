@@ -99,6 +99,9 @@ Gradle builds the viewer in `viewer/` with `npm ci` and `npm run build`, then pa
 
 On Windows, use `gradlew.bat` or `gradlew` instead of `./gradlew`.
 
+To try the plugin on real models, run `node demo/fetch-models.mjs`. It downloads five CC0 models into
+`demo/web-showroom`, the project shown in the screenshots. Open that folder in the sandbox IDE.
+
 ## License
 
 This plugin is released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
