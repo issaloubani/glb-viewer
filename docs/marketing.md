@@ -17,6 +17,19 @@ When the Marketplace asks which description to keep, keep the one from `plugin.x
 All four are 1600 × 1000 (16:10), above the 1200 × 760 minimum. The Marketplace accepts a YouTube link for video,
 not a file: upload `docs/media/demo.mp4` to YouTube first (see below), then paste its link.
 
+**Retaking the media**: the screenshots and the video show the project in `demo/web-showroom`.
+Its models are not in the repository. Download them, then open the project in a sandbox IDE:
+
+```shell
+node demo/fetch-models.mjs
+subst W: demo
+./gradlew runIde --args="W:/web-showroom"
+```
+
+The project tree shows the project's full path, which can contain your user name. `subst` (Windows) gives the
+folder a short path. Remove it afterwards with `subst W: /d`. Size the IDE window to 1600 × 1000.
+Screenshots 1 to 3 use the Dark theme and screenshot 4 uses Light with Light Header.
+
 **Getting started** (vendor portal, *Edit* > *Getting started*):
 
 1. Open a `.glb`, `.gltf`, `.obj` or `.stl` file from the Project view.
