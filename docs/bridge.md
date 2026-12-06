@@ -32,11 +32,12 @@ The viewer defines `window.glbViewer` before any model loads:
 |---|---|
 | `window.glbViewer.bridgeReady()` | The plugin has injected `window.__glbBridge`. The viewer flushes queued messages. |
 | `window.glbViewer.reload()` | Reload the model (file changed on disk). Keep the camera position and target. Add `?v=<timestamp>` to the model URL. |
-| `window.glbViewer.setTheme({ bg: "#rrggbb", fg: "#rrggbb", dark: true })` | IDE theme changed. Update UI colors and, when background mode is "theme", the scene background. |
+| `window.glbViewer.setTheme({ bg: "#rrggbb", fg: "#rrggbb", dark: true })` | IDE theme changed, or the page finished loading. Update UI colors and, when background mode is "theme", the scene background. |
 
 ## JS -> Kotlin
 
-The plugin injects `window.__glbBridge(jsonString)` (a `JBCefJSQuery`) when the page finishes loading, then calls `window.glbViewer.bridgeReady()`.
+The plugin injects `window.__glbBridge(jsonString)` (a `JBCefJSQuery`) when the page finishes loading, then calls `window.glbViewer.bridgeReady()` and `setTheme`.
+While the editor tab is hidden, `reload()` and `setTheme` wait and run when the tab is shown again.
 The viewer queues messages until then. Every message is `JSON.stringify` of one object with a `type` field:
 
 | Message | Plugin action |

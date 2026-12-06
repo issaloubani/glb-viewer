@@ -8,14 +8,15 @@ Version 1.0.0 is a rewrite. Pro features will arrive in a later version. Everyth
 
 ### Added
 
-- New viewer built on three.js: physically based rendering, image-based lighting, ACES/Neutral tone mapping, orbit, pan and zoom
+- New viewer built on three.js: physically based rendering, image-based lighting, ACES Filmic, AgX and Neutral tone mapping, orbit, pan and zoom
 - `.gltf` files with external `.bin` and texture files, shown next to the editable glTF JSON
-- `.obj` and `.stl` files
+- `.obj` files with their `.mtl` materials, and `.stl` files
+- A `.bin` buffer opens the 3D view of the `.gltf` that uses it
 - Draco, Meshopt and KTX2 compressed models
-- Animation speed and timeline scrubbing
-- Wireframe mode, frame model, reset camera and auto-rotate
-- Environment presets; the background follows the IDE theme
-- Stats bar: triangles, vertices, meshes, materials, textures, animations and file size
+- Animation clip list, play/pause, speed, loop and timeline scrubbing
+- Wireframe mode, frame model (F), auto-rotate, and a ground grid with a shadow
+- Studio, Soft and Dark lighting presets; the background follows the IDE theme
+- Stats bar: triangles, vertices, meshes, materials, textures and animations
 - Live reload when the model changes on disk, keeping the camera
 - PNG screenshot, copied to the clipboard or saved to a file
 - Clear error text when a model fails to load, and a fallback panel when the IDE has no JCEF
