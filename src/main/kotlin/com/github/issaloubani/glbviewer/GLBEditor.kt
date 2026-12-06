@@ -3,54 +3,30 @@ package com.github.issaloubani.glbviewer
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorState
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.util.Key
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.UserDataHolderBase
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.ui.jcef.JBCefApp
 import java.beans.PropertyChangeListener
 import javax.swing.JComponent
 
-class GLBEditor(private val project: Project, private val file: VirtualFile) : FileEditor, UserDataHolderBase() {
+class GLBEditor(project: Project, private val file: VirtualFile) : UserDataHolderBase(), FileEditor {
+    private val component: JComponent =
+        if (JBCefApp.isSupported()) ViewerPanel(project, file).also { Disposer.register(this, it) }.component
+        else fallbackPanel(file)
 
-    private val gblViewer = GLBViewer(project, file)
-
-
-    override fun dispose() {
-
+    init {
+        countViewerOpen(project)
     }
 
-    override fun getComponent(): JComponent {
-        return gblViewer.component
-    }
-
-    override fun getPreferredFocusedComponent(): JComponent? {
-        return null
-    }
-
-    override fun getName(): String {
-        return "GLB Editor"
-    }
-
-    override fun setState(state: FileEditorState) {
-
-    }
-
-    override fun isModified(): Boolean {
-        return false
-    }
-
-    override fun isValid(): Boolean {
-        return true
-    }
-
-    override fun addPropertyChangeListener(listener: PropertyChangeListener) {
-
-    }
-
-    override fun removePropertyChangeListener(listener: PropertyChangeListener) {
-
-    }
-
-    override fun getFile(): VirtualFile {
-        return project.projectFile!!
-    }
+    override fun getComponent() = component
+    override fun getPreferredFocusedComponent() = component
+    override fun getName() = "3D Preview"
+    override fun getFile() = file
+    override fun isValid() = file.isValid
+    override fun isModified() = false
+    override fun setState(state: FileEditorState) {}
+    override fun addPropertyChangeListener(listener: PropertyChangeListener) {}
+    override fun removePropertyChangeListener(listener: PropertyChangeListener) {}
+    override fun dispose() {}
 }

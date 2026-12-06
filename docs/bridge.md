@@ -1,0 +1,51 @@
+# Viewer bridge contract (Kotlin plugin <-> three.js viewer)
+
+The plugin shows the viewer in a `JBCefBrowser`. There is no server and no port.
+All requests go to the fake origin `https://glbviewer.local`, and a CEF request handler in the plugin answers them.
+
+## URLs served by the plugin
+
+| URL | Served from |
+|---|---|
+| `https://glbviewer.local/viewer/<path>` | Plugin classpath `/viewer/<path>` (the built `viewer/dist/` folder) |
+| `https://glbviewer.local/model/<relative path>` | The opened model's parent directory. Paths that escape that directory are rejected with 404. The query string is ignored (used as a cache buster). |
+
+Content types the handler must set: `.html` text/html, `.js` text/javascript, `.css` text/css, `.wasm` application/wasm, `.json`/`.gltf` application/json, `.glb` model/gltf-binary, `.bin` application/octet-stream, `.png` image/png, `.jpg`/`.jpeg` image/jpeg, `.webp` image/webp, `.ktx2` image/ktx2, `.svg` image/svg+xml, `.obj` text/plain, `.stl` application/octet-stream. Anything else: application/octet-stream.
+
+## Page load
+
+The plugin loads:
+
+```
+https://glbviewer.local/viewer/index.html?model=<urlencoded file name>&ext=<glb|gltf|obj|stl>&bg=<hex without #>&fg=<hex without #>&dark=<0|1>
+```
+
+The viewer loads the model from `https://glbviewer.local/model/<file name>`. Relative URIs inside a `.gltf` (buffers, textures) resolve against that URL, so they hit the same handler.
+
+Decoder files live inside the viewer bundle: `/viewer/draco/` (Draco), `/viewer/basis/` (KTX2/Basis transcoder). Meshopt decoder is bundled in JS.
+
+## Kotlin -> JS
+
+The viewer defines `window.glbViewer` before any model loads:
+
+| Call | Effect |
+|---|---|
+| `window.glbViewer.bridgeReady()` | The plugin has injected `window.__glbBridge`. The viewer flushes queued messages. |
+| `window.glbViewer.reload()` | Reload the model (file changed on disk). Keep the camera position and target. Add `?v=<timestamp>` to the model URL. |
+| `window.glbViewer.setTheme({ bg: "#rrggbb", fg: "#rrggbb", dark: true })` | IDE theme changed. Update UI colors and, when background mode is "theme", the scene background. |
+
+## JS -> Kotlin
+
+The plugin injects `window.__glbBridge(jsonString)` (a `JBCefJSQuery`) when the page finishes loading, then calls `window.glbViewer.bridgeReady()`.
+The viewer queues messages until then. Every message is `JSON.stringify` of one object with a `type` field:
+
+| Message | Plugin action |
+|---|---|
+| `{ "type": "ready" }` | Viewer started. |
+| `{ "type": "loaded", "stats": { "triangles": n, "vertices": n, "meshes": n, "materials": n, "textures": n, "animations": n } }` | Model loaded. The plugin may show stats in its own UI. |
+| `{ "type": "error", "message": "..." }` | Model failed to load. The plugin logs it. The viewer also shows the error itself. |
+| `{ "type": "screenshot", "dataUrl": "data:image/png;base64,..." }` | The plugin asks where to save the PNG and also copies the image to the clipboard. |
+| `{ "type": "openUrl", "url": "..." }` | The plugin opens the URL in the system browser **only if** it is in the plugin's allowlist (the donation URL). Anything else is ignored. |
+| `{ "type": "log", "level": "info" or "warn" or "error", "message": "..." }` | The plugin writes it to the IDE log. |
+
+Unknown message types are ignored on both sides. Messages are untrusted input: the plugin validates `type` and field types before acting.

@@ -1,0 +1,2 @@
+<!-- Empty on purpose: the optional dependency in plugin.xml only puts the JCEF plugin's classes on our classpath. -->
+<idea-plugin/>

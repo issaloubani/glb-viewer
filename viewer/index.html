@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GLB Viewer</title>
+    <script>
+      // Apply the IDE theme before first paint. Later changes come through window.glbViewer.setTheme.
+      (() => {
+        const q = new URLSearchParams(location.search), root = document.documentElement;
+        for (const k of ['bg', 'fg']) if (/^[0-9a-f]{6}$/i.test(q.get(k) || '')) root.style.setProperty('--' + k, '#' + q.get(k));
+        root.dataset.theme = q.get('dark') === '0' ? 'light' : 'dark';
+      })();
+    </script>
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <header class="toolbar" role="toolbar" aria-label="Viewer">
+      <button id="frame" title="Frame model (F)" aria-label="Frame model">
+        <svg viewBox="0 0 16 16"><path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3" /><circle cx="8" cy="8" r="2" /></svg>
+      </button>
+      <button id="rotate" title="Auto-rotate" aria-label="Auto-rotate" aria-pressed="false">
+        <svg viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-1.61-3.89" /><path d="M13.5 2v3h-3" /></svg>
+      </button>
+      <button id="wireframe" title="Wireframe" aria-label="Wireframe" aria-pressed="false">
+        <svg viewBox="0 0 16 16"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z" /><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6" /></svg>
+      </button>
+      <button id="ground" title="Ground grid and shadow" aria-label="Ground grid and shadow" aria-pressed="false">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.2" /><path d="M4.5 9.5h7l2.5 4H2zM8 9.5v4M6.1 9.5l-.8 4M9.9 9.5l.8 4M3.2 11.5h9.6" /></svg>
+      </button>
+      <span class="sep"></span>
+      <label class="combo" title="Lighting">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8" /><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9" /></svg>
+        <select id="lighting" aria-label="Lighting">
+          <option value="studio">Studio</option>
+          <option value="soft">Soft</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <label class="combo" title="Background">
+        <svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" /><path class="fill" d="M4 13.5h8a1.5 1.5 0 0 0 1.5-1.5V4z" /></svg>
+        <select id="background" aria-label="Background">
+          <option value="theme">Theme</option>
+          <option value="neutral">Neutral grey</option>
+          <option value="transparent">Transparent</option>
+        </select>
+      </label>
+      <label class="combo" title="Tone mapping">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path class="fill" d="M8 2.5a5.5 5.5 0 0 1 0 11z" /></svg>
+        <select id="tone" aria-label="Tone mapping">
+          <option value="aces">ACES Filmic</option>
+          <option value="agx">AgX</option>
+          <option value="neutral">Neutral</option>
+        </select>
+      </label>
+      <span class="spacer"></span>
+      <button id="screenshot" title="Screenshot (PNG)" aria-label="Screenshot">
+        <svg viewBox="0 0 16 16"><path d="M2.5 5.5a1 1 0 0 1 1-1h1.8l1.1-1.7h3.2l1.1 1.7h1.8a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z" /><circle cx="8" cy="8.6" r="2.3" /></svg>
+      </button>
+      <button id="support" class="support" title="Support the project">
+        <svg viewBox="0 0 16 16"><path d="M8 13.3S2.3 10 2.3 6.1A2.9 2.9 0 0 1 8 4.9a2.9 2.9 0 0 1 5.7 1.2c0 3.9-5.7 7.2-5.7 7.2z" /></svg>
+        <span>Support</span>
+      </button>
+    </header>
+
+    <main id="viewport">
+      <div id="flash"></div>
+      <div id="loading" hidden>
+        <div class="progress"><i id="progress-bar"></i></div>
+        <p id="loading-text">Loading…</p>
+      </div>
+      <div id="error" hidden role="alert">
+        <div class="card">
+          <svg viewBox="0 0 16 16"><path d="M8 2.2 14.3 13.3H1.7z" /><path d="M8 6.5v3M8 11.4v.1" /></svg>
+          <div>
+            <h1 id="error-title">Couldn't open model</h1>
+            <pre id="error-message"></pre>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div id="anim" class="anim" hidden>
+      <select id="clip" title="Animation" aria-label="Animation"></select>
+      <button id="play" title="Play / pause" aria-label="Pause" class="playing">
+        <svg class="i-play" viewBox="0 0 16 16"><path class="fill" d="M5.5 3.6v8.8L12.3 8z" /></svg>
+        <svg class="i-pause" viewBox="0 0 16 16"><path class="fill" d="M4.8 3.5h2.2v9H4.8zM9 3.5h2.2v9H9z" /></svg>
+      </button>
+      <input id="scrub" type="range" min="0" max="1" step="any" value="0" aria-label="Animation time" />
+      <span id="time" class="time">0.00 / 0.00 s</span>
+      <select id="speed" title="Playback speed" aria-label="Playback speed">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.5">1.5×</option>
+        <option value="2">2×</option>
+      </select>
+      <button id="loop" title="Loop" aria-label="Loop" aria-pressed="true">
+        <svg viewBox="0 0 16 16"><path d="M2.5 7.5V7A2.5 2.5 0 0 1 5 4.5h8.5M11.5 2.5l2 2-2 2M13.5 8.5V9a2.5 2.5 0 0 1-2.5 2.5H2.5M4.5 9.5l-2 2 2 2" /></svg>
+      </button>
+    </div>
+
+    <footer class="status">
+      <span id="file" class="file"></span>
+      <span id="stats" class="stats"></span>
+    </footer>
+  </body>
+</html>

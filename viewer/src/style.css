@@ -1,0 +1,380 @@
+/* Colors derive from the IDE's --bg/--fg (set from the query string and setTheme), so any theme fits. */
+:root {
+  color-scheme: dark;
+  --bg: #1e1f22;
+  --fg: #dfe1e5;
+  --accent: #548af7;
+  --danger: #db5c5c;
+  --heart: #e5576b;
+  --on: color-mix(in srgb, var(--accent) 30%, var(--bg));
+  --panel: color-mix(in srgb, var(--bg) 96%, var(--fg));
+  --line: color-mix(in srgb, var(--bg) 84%, var(--fg));
+  --hover: color-mix(in srgb, var(--bg) 89%, var(--fg));
+  --press: color-mix(in srgb, var(--bg) 80%, var(--fg));
+  --muted: color-mix(in srgb, var(--fg) 62%, var(--bg));
+  --icon: color-mix(in srgb, var(--fg) 82%, var(--bg));
+  font: 12px/1.4 system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #1e1f22;
+  --accent: #3574f0;
+  --danger: #e55765;
+  --on: color-mix(in srgb, var(--accent) 18%, var(--bg));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+svg .fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Toolbar: flat icon buttons like the IDE's editor toolbars. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 3px 6px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 5px;
+  background: var(--line);
+}
+
+.spacer {
+  flex: 1;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--icon);
+  font: inherit;
+}
+
+button:hover {
+  background: var(--hover);
+}
+
+button:active {
+  background: var(--press);
+}
+
+button[aria-pressed='true'] {
+  background: var(--on);
+  color: var(--fg);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 4px;
+  color: var(--icon);
+}
+
+select {
+  height: 24px;
+  padding: 0 2px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+select:hover {
+  border-color: var(--press);
+}
+
+.support {
+  padding: 0 8px 0 6px;
+  color: var(--muted);
+}
+
+.support:hover {
+  color: var(--fg);
+}
+
+.support:hover svg {
+  color: var(--heart);
+  fill: var(--heart);
+}
+
+/* Viewport */
+#viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#viewport canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+
+#viewport.checker {
+  background: repeating-conic-gradient(var(--bg) 0 25%, var(--hover) 0 50%) 0 0 / 16px 16px;
+}
+
+#flash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#loading .progress {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 2px;
+  overflow: hidden;
+}
+
+#progress-bar {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  transition: width 120ms ease-out;
+}
+
+#loading.indeterminate #progress-bar {
+  width: 30%;
+  animation: sweep 1.1s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+#loading-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Live reload keeps the old model on screen: only the progress line shows. */
+#loading.quiet #loading-text {
+  display: none;
+}
+
+#error {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.card {
+  display: flex;
+  gap: 12px;
+  max-width: 560px;
+  padding: 14px 18px 14px 14px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--danger);
+  border-radius: 6px;
+  background: var(--panel);
+  animation: rise 160ms ease-out;
+}
+
+.card svg {
+  margin-top: 1px;
+  color: var(--danger);
+}
+
+.card h1 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.card pre {
+  margin: 0;
+  color: var(--muted);
+  font: 11.5px/1.5 ui-monospace, 'JetBrains Mono', Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Animation bar */
+.anim {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+
+#clip {
+  max-width: 180px;
+}
+
+#scrub {
+  flex: 1;
+  min-width: 60px;
+  height: 16px;
+  margin: 0 4px;
+  accent-color: var(--accent);
+}
+
+.time {
+  min-width: 92px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+#play .i-pause,
+#play.playing .i-play {
+  display: none;
+}
+
+#play.playing .i-pause {
+  display: block;
+}
+
+/* Status bar */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 24px;
+  padding: 0 10px;
+  overflow: hidden;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats {
+  font-variant-numeric: tabular-nums;
+}
+
+.stats b {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.stats span + span::before {
+  content: '·';
+  margin: 0 7px;
+  opacity: 0.6;
+}
+
+@media (max-width: 560px) {
+  .support span,
+  .combo svg {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
