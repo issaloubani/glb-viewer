@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# decoders copied from three by vite.config.ts
+public/
+fixtures/samples/

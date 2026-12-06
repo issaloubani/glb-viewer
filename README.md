@@ -1,68 +1,109 @@
-# GLB Viewer Plugin
+# GLB Viewer
 
-![Build](https://github.com/issaloubani/glb-viewer/workflows/Build/badge.svg)
-[![Version](https://img.shields.io/jetbrains/plugin/v/PLUGIN_ID.svg)](https://plugins.jetbrains.com/plugin/22024-glb-viewer)
-[![Downloads](https://img.shields.io/jetbrains/plugin/d/PLUGIN_ID.svg)](https://plugins.jetbrains.com/plugin/22024-glb-viewer)
+![Build](https://github.com/issaloubani/glb-viewer/actions/workflows/build.yml/badge.svg)
+[![Version](https://img.shields.io/jetbrains/plugin/v/22024.svg)](https://plugins.jetbrains.com/plugin/22024-glb-viewer)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/22024.svg)](https://plugins.jetbrains.com/plugin/22024-glb-viewer)
 
-The GLB Viewer Plugin for IntelliJ enables seamless GLB file viewing and animation support directly
-within your IntelliJ IDE. With this plugin, you can effortlessly explore, interact with, and analyze 3D models.
-It provides cross-platform compatibility and efficient communication through Flutter Web and Spring Boot,
-enhancing your development workflow and empowering you to streamline your 3D development process.
+![GLB Viewer demo](docs/media/demo.gif)
+
+<!-- Plugin description -->
+Open glTF, GLB, OBJ and STL 3D models in an editor tab of your JetBrains IDE.
+
+GLB Viewer renders models with physically based materials, plays their animations and reloads them when the files change on disk. The viewer ships inside the plugin: it needs no network access, no local server and no IDE restart.
+
+**Formats**
+
+- `.glb` and `.gltf`, with external `.bin` buffers and textures
+- Draco, Meshopt and KTX2 compressed models
+- `.obj` with its `.mtl` materials, and `.stl`
+
+**Viewing**
+
+- Image-based lighting with Studio, Soft and Dark presets; ACES Filmic, AgX and Neutral tone mapping
+- Orbit, pan and zoom; press F to frame the model; auto-rotate
+- Wireframe mode, and a ground grid with a shadow
+- The background follows the IDE theme, light or dark
+
+**Working with glTF files**
+
+- A `.gltf` file opens as a split editor: its JSON on one side, the model on the other
+- A `.bin` buffer opens the model that uses it
+- The view reloads when the model or one of its textures changes, and keeps the camera where it was
+- A status bar shows triangles, vertices, meshes, materials, textures and animations
+
+**Animations**
+
+- Pick a clip, play or pause, scrub the timeline, change the speed and loop
+
+**Screenshots**
+
+- Save the view as a PNG file or copy it to the clipboard
+
+Works in IntelliJ-based IDEs 2024.2 and newer that run with JCEF, which the default IDE runtime includes.
+
+GLB Viewer is free and open source. Report bugs and ideas on [GitHub](https://github.com/issaloubani/glb-viewer/issues).
+<!-- Plugin description end -->
 
 ## Installation
 
-- Using IDE built-in plugin system:
+- Using the IDE built-in plugin system:
 
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "glb-viewer"</kbd> >
-  <kbd>Install Plugin</kbd>
+  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "GLB Viewer"</kbd> >
+  <kbd>Install</kbd>
 
 - Manually:
 
-  Download the [latest release](https://github.com/issaloubani/glb-viewer/releases/latest) and install it manually using
+  Download the [latest release](https://github.com/issaloubani/glb-viewer/releases/latest) and install it using
   <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
 
-## Features
-
-- View and analyze GLB files within IntelliJ IDE.
-- Support for 3D model animation.
-- Cross-platform compatibility.
-- Efficient communication through Flutter Web and Spring Boot.
-
-## Demo Video
-
-[![Demo Video](images/robot.gif)](videos/plugin_demo.mp4)
-
-## Screenshots
-<div class="slider">
-  <img src="images/car.jpg" alt="Screenshot 1"/>
-  <img src="images/drone.jpg" alt="Screenshot 2"/>
-  <img src="images/robot.jpg" alt="Screenshot 3"/>
-</div>
+The plugin needs an IntelliJ-based IDE, version 2024.2 or newer.
+No restart is needed after installing or updating.
 
 ## Usage
 
-Once the plugin is installed, you can use the GLB Viewer in the following way:
+1. Open a `.glb`, `.gltf`, `.obj` or `.stl` file from the Project view. It opens in the viewer.
+   A `.gltf` file opens as a split editor, with the JSON on one side and the model on the other.
+2. Drag to orbit, right-drag to pan and scroll to zoom. Press <kbd>F</kbd> to frame the model.
+3. Use the toolbar for lighting, background, tone mapping, wireframe, the ground grid and screenshots.
+4. For an animated model, pick a clip in the bar under the view.
 
-1. Open a project in IntelliJ IDEA.
-2. Locate a GLB file in your project directory.
-3. Right-click on the GLB file.
-4. Select **Open with GLB Viewer** from the context menu.
-5. The GLB Viewer will open, allowing you to explore and interact with the 3D model.
-6. Use the provided controls to manipulate the model, view animations, and analyze the details.
+## Screenshots
 
-## Support and Feedback
+![The viewer with a glTF model](docs/media/screenshot-1-viewer.png)
+![A .gltf file as a split editor](docs/media/screenshot-2-gltf-split.png)
+![Animation controls](docs/media/screenshot-3-animations.png)
+![The viewer in a light IDE theme](docs/media/screenshot-4-light-theme.png)
 
-If you encounter any issues or have suggestions for improvement,
-please [submit an issue](https://github.com/your-repo-url/issues) on the GitHub repository.
+Models in the screenshots: ToyCar, SheenChair and WaterBottle from the
+[Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) (CC0).
+RobotExpressive by Tomás Laulhé, modified by Don McCurdy, from the [three.js examples](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive) (CC0).
 
----
+## Support the project
+
+GLB Viewer is free. Donations pay for the time it takes to keep it maintained and working with new IDE versions.
+
+Donation link coming soon.
+
+Bug reports and feature requests are welcome in [GitHub issues](https://github.com/issaloubani/glb-viewer/issues).
+
+## Building from source
+
+You need JDK 21 and Node.js (current LTS) with npm on your `PATH`.
+Gradle builds the viewer in `viewer/` with `npm ci` and `npm run build`, then packs `viewer/dist/` into the plugin.
+
+```shell
+./gradlew buildPlugin   # plugin ZIP in build/distributions/
+./gradlew runIde        # start a sandbox IDE with the plugin installed
+./gradlew verifyPlugin  # run the IntelliJ Plugin Verifier
+```
+
+On Windows, use `gradlew.bat` or `gradlew` instead of `./gradlew`.
+
+To try the plugin on real models, run `node demo/fetch-models.mjs`. It downloads five CC0 models into
+`demo/web-showroom`, the project shown in the screenshots. Open that folder in the sandbox IDE.
 
 ## License
 
 This plugin is released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-Plugin based on the [IntelliJ Platform Plugin Template][template].
-
-[template]: https://github.com/JetBrains/intellij-platform-plugin-template
-
-[docs:plugin-description]: https://plugins.jetbrains.com/docs/intellij/plugin-user-experience.html#plugin-description-and-presentation
+Plugin based on the [IntelliJ Platform Plugin Template](https://github.com/JetBrains/intellij-platform-plugin-template).
