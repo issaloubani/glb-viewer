@@ -41,6 +41,34 @@ internal fun readGltfCounts(input: InputStream, binary: Boolean): Map<String, In
     return counts
 }
 
+/** URIs of the top-level `buffers` of a .gltf stream. Stops reading once the buffers array is done. */
+internal fun readBufferUris(input: InputStream): List<String> {
+    val uris = mutableListOf<String>()
+    JsonReader(input.reader()).use { reader ->
+        reader.beginObject()
+        while (reader.hasNext()) {
+            if (reader.nextName() != "buffers" || reader.peek() != JsonToken.BEGIN_ARRAY) {
+                reader.skipValue()
+                continue
+            }
+            reader.beginArray()
+            while (reader.hasNext()) {
+                if (reader.peek() != JsonToken.BEGIN_OBJECT) {
+                    reader.skipValue()
+                    continue
+                }
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    if (reader.nextName() == "uri" && reader.peek() == JsonToken.STRING) uris += reader.nextString() else reader.skipValue()
+                }
+                reader.endObject()
+            }
+            return uris
+        }
+    }
+    return uris
+}
+
 /** The JSON chunk of a GLB container: 12-byte header, then chunk length and type, then the chunk. */
 private fun glbJsonChunk(input: InputStream): InputStream {
     val header = ByteBuffer.wrap(input.readNBytes(20)).order(ByteOrder.LITTLE_ENDIAN)

@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { bridgeReady, send, type Theme } from './bridge';
@@ -158,7 +159,11 @@ async function parse(url: string, manager: THREE.LoadingManager, onProgress: (e:
       return { object: gltf.scene ?? new THREE.Group(), animations: gltf.animations };
     }
     case 'obj': {
-      const object = await new OBJLoader(manager).loadAsync(url, onProgress);
+      const text = (await new THREE.FileLoader(manager).loadAsync(url, onProgress)) as string;
+      const loader = new OBJLoader(manager);
+      const materials = await loadMtl(text, manager);
+      if (materials) loader.setMaterials(materials);
+      const object = loader.parse(text);
       object.traverse((o) => {
         if (o instanceof THREE.Mesh) o.material = Array.isArray(o.material) ? o.material.map(toStandard) : toStandard(o.material);
       });
@@ -174,11 +179,40 @@ async function parse(url: string, manager: THREE.LoadingManager, onProgress: (e:
   }
 }
 
-// OBJ without .mtl gets Phong materials, which ignore the environment map and render black under IBL.
+// The OBJ names its material library (`mtllib`). A missing or broken .mtl falls back to default materials.
+// shortcut: only the first mtllib is loaded; merge several libraries if real files need it.
+async function loadMtl(objText: string, manager: THREE.LoadingManager): Promise<MTLLoader.MaterialCreator | null> {
+  const name = /^mtllib\s+(.+?)\s*$/m.exec(objText)?.[1];
+  if (!name) return null;
+  try {
+    const materials = await new MTLLoader(manager).loadAsync(new URL(name, modelDir).href);
+    materials.preload();
+    return materials;
+  } catch (e) {
+    send({ type: 'log', level: 'warn', message: `Material library ${name} not loaded: ${errorText(e)}` });
+    return null;
+  }
+}
+
+// OBJ/MTL materials are Phong, which ignores the environment map and renders black under IBL.
 function toStandard(m: THREE.Material): THREE.Material {
   if (!(m instanceof THREE.MeshPhongMaterial)) return m;
   m.dispose();
-  return new THREE.MeshStandardMaterial({ name: m.name, color: m.color, map: m.map, vertexColors: m.vertexColors, flatShading: m.flatShading, roughness: 0.6 });
+  return new THREE.MeshStandardMaterial({
+    name: m.name,
+    color: m.color,
+    map: m.map,
+    normalMap: m.normalMap,
+    alphaMap: m.alphaMap,
+    emissive: m.emissive,
+    emissiveMap: m.emissiveMap,
+    opacity: m.opacity,
+    transparent: m.transparent,
+    side: m.side,
+    vertexColors: m.vertexColors,
+    flatShading: m.flatShading,
+    roughness: 0.6,
+  });
 }
 
 async function load(reload = false) {

@@ -22,6 +22,11 @@
                   implementationClass="com.github.issaloubani.glbviewer.STLFileType"
                   fieldName="INSTANCE"
                   extensions="stl"/>
+        <!-- No extension: the detector gives this type only to .bin files that a sibling .gltf uses. -->
+        <fileType name="glTF Buffer"
+                  implementationClass="com.github.issaloubani.glbviewer.GltfBufferFileType"
+                  fieldName="INSTANCE"/>
+        <fileTypeDetector implementation="com.github.issaloubani.glbviewer.GltfBufferDetector"/>
         <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GLBEditorProvider"/>
         <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GltfEditorProvider"/>
         <notificationGroup id="GLB Viewer" displayType="BALLOON"/>
