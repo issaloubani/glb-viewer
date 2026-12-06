@@ -20,6 +20,7 @@ import com.intellij.util.ui.UIUtil
 import org.cef.browser.CefBrowser
 import org.cef.browser.CefFrame
 import org.cef.handler.CefLoadHandlerAdapter
+import java.awt.event.HierarchyEvent
 import java.net.URLEncoder
 import javax.swing.JComponent
 
@@ -34,6 +35,7 @@ internal class ViewerPanel(project: Project, private val file: VirtualFile) : Di
     private val bridge = JBCefJSQuery.create(browser as JBCefBrowserBase)
     private val reloadAlarm = Alarm(this)
     private val bridgeHandler = BridgeHandler(project, file)
+    private val pendingScripts = LinkedHashSet<String>()
 
     val component: JComponent get() = browser.component
 
@@ -49,20 +51,27 @@ internal class ViewerPanel(project: Project, private val file: VirtualFile) : Di
         client.addLoadHandler(object : CefLoadHandlerAdapter() {
             override fun onLoadEnd(cefBrowser: CefBrowser?, frame: CefFrame?, httpStatusCode: Int) {
                 if (frame?.isMain == true) {
-                    runJs("window.__glbBridge = function(s) { ${bridge.inject("s")} }; window.glbViewer && window.glbViewer.bridgeReady();")
+                    // The page of a restored tab loads when first shown, maybe after a theme change, so the theme is sent again.
+                    runJs("window.__glbBridge = function(s) { ${bridge.inject("s")} }; window.glbViewer && window.glbViewer.bridgeReady();" +
+                        "window.glbViewer && window.glbViewer.setTheme(${Theme.current().toJs()});")
                 }
             }
         }, browser.cefBrowser)
 
+        browser.component.addHierarchyListener { e ->
+            if (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L && browser.component.isShowing) {
+                pendingScripts.toList().also { pendingScripts.clear() }.forEach(::runJs)
+            }
+        }
         val connection = ApplicationManager.getApplication().messageBus.connect(this)
         connection.subscribe(LafManagerListener.TOPIC, LafManagerListener {
-            runJs("window.glbViewer && window.glbViewer.setTheme(${Theme.current().toJs()});")
+            runJsWhenShown("window.glbViewer && window.glbViewer.setTheme(${Theme.current().toJs()});")
         })
         connection.subscribe(VirtualFileManager.VFS_CHANGES, object : BulkFileListener {
             override fun after(events: List<VFileEvent>) {
                 if (events.none { affectsModel(it.path) }) return
                 reloadAlarm.cancelAllRequests()
-                reloadAlarm.addRequest({ runJs("window.glbViewer && window.glbViewer.reload();") }, RELOAD_DELAY_MS)
+                reloadAlarm.addRequest({ runJsWhenShown("window.glbViewer && window.glbViewer.reload();") }, RELOAD_DELAY_MS)
             }
         })
 
@@ -81,6 +90,11 @@ internal class ViewerPanel(project: Project, private val file: VirtualFile) : Di
     }
 
     private fun runJs(script: String) = browser.cefBrowser.executeJavaScript(script, browser.cefBrowser.url, 0)
+
+    /** Scripts sent to the browser of a hidden editor tab were lost in testing, so those wait until the view is shown. */
+    private fun runJsWhenShown(script: String) {
+        if (browser.component.isShowing) runJs(script) else pendingScripts += script
+    }
 
     override fun dispose() {}
 }

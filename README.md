@@ -4,43 +4,45 @@
 [![Version](https://img.shields.io/jetbrains/plugin/v/22024.svg)](https://plugins.jetbrains.com/plugin/22024-glb-viewer)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/22024.svg)](https://plugins.jetbrains.com/plugin/22024-glb-viewer)
 
+![GLB Viewer demo](docs/media/demo.gif)
+
 <!-- Plugin description -->
-View 3D models in your JetBrains IDE. GLB Viewer opens `.glb`, `.gltf`, `.obj` and `.stl` files in an editor tab and renders them with a three.js PBR viewer.
+Open glTF, GLB, OBJ and STL 3D models in an editor tab of your JetBrains IDE.
 
-It runs fully offline. No server, no extra ports, no network access and no IDE restart.
+GLB Viewer renders models with physically based materials, plays their animations and reloads them when the files change on disk. The viewer ships inside the plugin: it needs no network access, no local server and no IDE restart.
 
-- Physically based rendering with image-based lighting and tone mapping
-- Orbit, pan and zoom, frame the model, reset the camera, auto-rotate
-- `.gltf` with external `.bin` and texture files, next to its editable JSON
+**Formats**
+
+- `.glb` and `.gltf`, with external `.bin` buffers and textures
 - Draco, Meshopt and KTX2 compressed models
-- Animation list with play/pause, speed and timeline scrubbing
-- Wireframe mode and environment presets; the background follows the IDE theme
-- Stats: triangles, vertices, meshes, materials, textures, animations and file size
-- Live reload when the file changes on disk, keeping the camera where it was
-- PNG screenshot, copied to the clipboard or saved to a file
+- `.obj` with its `.mtl` materials, and `.stl`
 
-Requires a JetBrains IDE 2024.2 or newer with JCEF.
+**Viewing**
 
-Pro features will arrive in a later version. Everything in 1.0 stays free.
+- Image-based lighting with Studio, Soft and Dark presets; ACES Filmic, AgX and Neutral tone mapping
+- Orbit, pan and zoom; press F to frame the model; auto-rotate
+- Wireframe mode, and a ground grid with a shadow
+- The background follows the IDE theme, light or dark
+
+**Working with glTF files**
+
+- A `.gltf` file opens as a split editor: its JSON on one side, the model on the other
+- A `.bin` buffer opens the model that uses it
+- The view reloads when the model or one of its textures changes, and keeps the camera where it was
+- A status bar shows triangles, vertices, meshes, materials, textures and animations
+
+**Animations**
+
+- Pick a clip, play or pause, scrub the timeline, change the speed and loop
+
+**Screenshots**
+
+- Save the view as a PNG file or copy it to the clipboard
+
+Works in IntelliJ-based IDEs 2024.2 and newer that run with JCEF, which the default IDE runtime includes.
+
+GLB Viewer is free and open source. Report bugs and ideas on [GitHub](https://github.com/issaloubani/glb-viewer/issues).
 <!-- Plugin description end -->
-
-## Features
-
-| # | Feature |
-|---|---|
-| F1 | `.glb` viewer on three.js: PBR, image-based lighting, ACES/Neutral tone mapping, orbit/pan/zoom |
-| F2 | `.gltf` with external `.bin` and texture files, shown next to the editable glTF JSON |
-| F3 | Draco, Meshopt and KTX2 decoding |
-| F4 | Animation list, play/pause, speed and timeline scrubbing |
-| F5 | Environment presets; the background follows the IDE theme (light or dark) |
-| F6 | Wireframe toggle, frame model, reset camera, auto-rotate |
-| F7 | Stats bar: triangles, vertices, meshes, materials, textures, animations, file size |
-| F8 | Live reload when the model or one of its files changes, keeping the camera |
-| F9 | OBJ and STL files |
-| F10 | PNG screenshot at viewport size, copied to the clipboard or saved |
-| F11 | Clear error text when a model fails to load, and a stats-only fallback when the IDE has no JCEF |
-
-Everything runs inside the IDE. The viewer and its decoders ship with the plugin, so models open without a network connection.
 
 ## Installation
 
@@ -54,22 +56,27 @@ Everything runs inside the IDE. The viewer and its decoders ship with the plugin
   Download the [latest release](https://github.com/issaloubani/glb-viewer/releases/latest) and install it using
   <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
 
-The plugin needs IntelliJ IDEA, WebStorm, Rider, Android Studio or another JetBrains IDE based on 2024.2 or newer.
+The plugin needs an IntelliJ-based IDE, version 2024.2 or newer.
 No restart is needed after installing or updating.
 
 ## Usage
 
-Open a `.glb`, `.gltf`, `.obj` or `.stl` file from the Project view. It opens in the viewer.
-A `.gltf` file opens as a split editor, with the JSON on one side and the model on the other.
+1. Open a `.glb`, `.gltf`, `.obj` or `.stl` file from the Project view. It opens in the viewer.
+   A `.gltf` file opens as a split editor, with the JSON on one side and the model on the other.
+2. Drag to orbit, right-drag to pan and scroll to zoom. Press <kbd>F</kbd> to frame the model.
+3. Use the toolbar for lighting, background, tone mapping, wireframe, the ground grid and screenshots.
+4. For an animated model, pick a clip in the bar under the view.
 
 ## Screenshots
 
-Screenshots from version 0.x. New ones for 1.0 will follow.
+![The viewer with a glTF model](docs/media/screenshot-1-viewer.png)
+![A .gltf file as a split editor](docs/media/screenshot-2-gltf-split.png)
+![Animation controls](docs/media/screenshot-3-animations.png)
+![The viewer in a light IDE theme](docs/media/screenshot-4-light-theme.png)
 
-[![Demo video](images/robot.gif)](videos/plugin_demo.mp4)
-
-![Car](images/car.jpg)
-![Drone](images/drone.jpg)
+Models in the screenshots: ToyCar, SheenChair and WaterBottle from the
+[Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) (CC0).
+RobotExpressive by Tomás Laulhé, modified by Don McCurdy, from the [three.js examples](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive) (CC0).
 
 ## Support the project
 

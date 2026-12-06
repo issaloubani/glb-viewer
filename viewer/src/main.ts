@@ -303,6 +303,47 @@ function applyWireframe() {
   });
 }
 
+// The IDE renders the page off-screen, which clips a native <select> popup to the view. A select at the
+// bottom edge opens this menu above itself on click instead; the keyboard still works on the select.
+function openUpwards(select: HTMLSelectElement) {
+  let menu: HTMLDivElement | null = null;
+  const close = () => {
+    menu?.remove();
+    menu = null;
+  };
+  select.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    if (menu) return close();
+    select.focus();
+    menu = document.createElement('div');
+    menu.className = 'menu';
+    menu.setAttribute('role', 'listbox');
+    for (const option of select.options) {
+      const item = menu.appendChild(document.createElement('div'));
+      item.className = 'menu-item';
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(option.selected));
+      item.textContent = option.text;
+      item.addEventListener('mousedown', (ev) => ev.preventDefault()); // keeps focus, so blur does not close first
+      item.addEventListener('click', () => {
+        select.value = option.value;
+        select.dispatchEvent(new Event('change'));
+        close();
+      });
+    }
+    const r = select.getBoundingClientRect();
+    Object.assign(menu.style, {
+      left: `${r.left}px`,
+      bottom: `${innerHeight - r.top + 2}px`,
+      minWidth: `${r.width}px`,
+      maxHeight: `${r.top - 8}px`,
+    });
+    document.body.append(menu);
+  });
+  select.addEventListener('blur', close);
+  select.addEventListener('keydown', close);
+}
+
 // ---- Framing ----
 
 const box = new THREE.Box3();
@@ -331,10 +372,24 @@ function measure(object: THREE.Object3D) {
   key.target.position.copy(sphere.center);
 }
 
+// Fits the 8 box corners rather than the bounding sphere, which leaves flat or long models small.
 function frame() {
-  const half = THREE.MathUtils.degToRad(camera.fov) / 2;
-  const fit = Math.min(half, Math.atan(Math.tan(half) * camera.aspect)); // the narrower of vertical/horizontal FOV
-  camera.position.copy(sphere.center).addScaledVector(VIEW_DIR, (sphere.radius / Math.sin(fit)) * 1.05);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  const tanH = tanV * camera.aspect;
+  const right = new THREE.Vector3().crossVectors(camera.up, VIEW_DIR).normalize();
+  const up = new THREE.Vector3().crossVectors(VIEW_DIR, right);
+  const p = new THREE.Vector3();
+  let distance = 0;
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        p.set(x, y, z).sub(sphere.center);
+        const depth = p.dot(VIEW_DIR); // towards the camera
+        distance = Math.max(distance, depth + Math.abs(p.dot(right)) / tanH, depth + Math.abs(p.dot(up)) / tanV);
+      }
+    }
+  }
+  camera.position.copy(sphere.center).addScaledVector(VIEW_DIR, distance * 1.1);
   controls.target.copy(sphere.center);
   controls.update();
   invalidate();
@@ -450,6 +505,8 @@ playButton.addEventListener('click', () => {
   invalidate();
 });
 speedSelect.addEventListener('change', () => mixer && (mixer.timeScale = Number(speedSelect.value)));
+openUpwards(clipSelect);
+openUpwards(speedSelect);
 toggle('loop', (on) => action?.setLoop(on ? THREE.LoopRepeat : THREE.LoopOnce, Infinity));
 scrub.addEventListener('pointerdown', () => (scrubbing = true));
 addEventListener('pointerup', () => (scrubbing = false));
