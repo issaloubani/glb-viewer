@@ -22,10 +22,12 @@ class GLBEditorProvider : FileEditorProvider, DumbAware {
         "glb", "obj", "stl" -> true
         // .gltf is JSON, but it may be detected as binary or be too large for a text editor: then show only the viewer.
         "gltf" -> !TextEditorProvider.getInstance().accept(project, file)
-        else -> false
+        else -> file.fileType == GltfBufferFileType && owningGltf(file) != null
     }
 
-    override fun createEditor(project: Project, file: VirtualFile): FileEditor = GLBEditor(project, file)
+    // A glTF buffer shows the model that uses it.
+    override fun createEditor(project: Project, file: VirtualFile): FileEditor =
+        GLBEditor(project, file, model = owningGltf(file) ?: file)
     override fun getEditorTypeId() = "GLB_EDITOR"
     override fun getPolicy() = FileEditorPolicy.HIDE_DEFAULT_EDITOR
 }

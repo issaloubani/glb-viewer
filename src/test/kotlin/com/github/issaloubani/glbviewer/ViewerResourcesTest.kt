@@ -54,4 +54,14 @@ class ViewerResourcesTest {
         assertEquals(expected, readGltfCounts(ByteArrayInputStream(glb), binary = true))
         assertEquals(expected, readGltfCounts(ByteArrayInputStream(json), binary = false))
     }
+
+    @Test
+    fun `finds the buffers a gltf references`() {
+        val json = """{"asset":{"version":"2.0"},"buffers":[{"byteLength":8,"uri":"a%20b.bin"},{"byteLength":4},
+            {"uri":"data:application/octet-stream;base64,AAAA"},{"uri":"../other/c.bin"},{"uri":"./d.bin"}],"meshes":[]}"""
+        val uris = readBufferUris(ByteArrayInputStream(json.toByteArray()))
+
+        assertEquals(listOf("a%20b.bin", "data:application/octet-stream;base64,AAAA", "../other/c.bin", "./d.bin"), uris)
+        assertEquals(listOf("a b.bin", null, null, "d.bin"), uris.map(::bufferFileName))
+    }
 }
