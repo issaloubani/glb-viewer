@@ -27,6 +27,7 @@ Version 1.0.0 is a rewrite. Pro features will arrive in a later version. Everyth
 - About 50x smaller download
 - No restart needed to install or update the plugin
 - Requires IntelliJ Platform 2024.2 (build 242) or newer
+- New plugin icon
 
 ### Removed
 
