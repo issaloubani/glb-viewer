@@ -54,6 +54,8 @@ internal fun handleScreenshot(project: Project, model: VirtualFile, dataUrl: Str
 }
 
 private fun saveScreenshot(project: Project, model: VirtualFile, png: ByteArray) {
+    // shortcut: 2024.2 and 2024.3 have only this constructor, deprecated since 2025.1. Once sinceBuild is 251,
+    // use FileSaverDescriptor(title, description).withExtensionFilter("png").
     val target = FileChooserFactory.getInstance()
         .createSaveFileDialog(FileSaverDescriptor("Save Screenshot", "Save the 3D preview as a PNG image", "png"), project)
         .save(model.parent, "${model.nameWithoutExtension}-screenshot.png")
