@@ -1,0 +1,5 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="JSON" extensions="gltf"/>
+    </extensions>
+</idea-plugin>

@@ -1,27 +1,24 @@
 package com.github.issaloubani.glbviewer
 
-import com.intellij.icons.AllIcons
-import com.intellij.openapi.fileTypes.LanguageFileType
+import com.intellij.openapi.fileTypes.FileType
+import com.intellij.openapi.util.IconLoader
 import javax.swing.Icon
 
-class GLBFileType : LanguageFileType(GLBLanguage.INSTANCE) {
-    companion object {
-        val INSTANCE = GLBFileType()
-    }
+object GLBFileType : FileType {
+    internal val icon =IconLoader.getIcon("/icons/glbFile.svg", GLBFileType::class.java)
 
-    override fun getName(): String {
-        return "GLB"
-    }
+    override fun getName() = "GLB"
+    override fun getDescription() = "glTF binary 3D model"
+    override fun getDefaultExtension() = "glb"
+    override fun getIcon(): Icon = icon
+    override fun isBinary() = true
+}
 
-    override fun getDescription(): String {
-        return "GLB file"
-    }
-
-    override fun getDefaultExtension(): String {
-        return "glb"
-    }
-
-    override fun getIcon(): Icon {
-        return AllIcons.FileTypes.Config
-    }
+/** Without a registered type the IDE asks the user to pick one before any editor opens a .stl file. */
+object STLFileType : FileType {
+    override fun getName() = "STL"
+    override fun getDescription() = "STL 3D model"
+    override fun getDefaultExtension() = "stl"
+    override fun getIcon(): Icon = GLBFileType.icon
+    override fun isBinary() = true
 }

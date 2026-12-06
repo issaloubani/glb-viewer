@@ -1,33 +1,34 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
-<idea-plugin require-restart="true">
+<idea-plugin>
     <id>com.github.issaloubani.glbviewer</id>
     <name>GLB Viewer</name>
-    <vendor>issaloubani</vendor>
+    <vendor url="https://issaloubani.github.io">issaloubani</vendor>
+
+    <!-- Replaced at build time with the README "Plugin description" section. -->
+    <description>View glTF (.glb, .gltf), OBJ and STL 3D models inside the IDE.</description>
+
     <depends>com.intellij.modules.platform</depends>
-    <applicationListeners>
-        <listener class="com.github.issaloubani.glbviewer.GLBListener" topic="com.intellij.ide.AppLifecycleListener"/>
-    </applicationListeners>
-    <description>The GLB Viewer Plugin for IntelliJ enables seamless GLB file viewing and animation support directly
-        within your IntelliJ IDE. With this plugin, you can effortlessly explore, interact with, and analyze 3D models.
-        It provides cross-platform compatibility and efficient communication through Flutter Web and Spring Boot,
-        enhancing your development workflow and empowering you to streamline your 3D development process.
-    </description>
-    <change-notes><![CDATA[
-    <h2>New Features</h2>
-    <ul>
-      <li>Added new UI for GLB Viewer</li>
-      <li>Added support for GLB stop and playing animation</li>
-      <li>Optimized UI with html rendering instead of canvaskit</li>
-    </ul>
-]]></change-notes>
+    <!-- Maps .gltf to JSON so the split editor shows highlighted, editable JSON. -->
+    <depends optional="true" config-file="glbviewer-json.xml">com.intellij.modules.json</depends>
+    <!-- JCEF moved to a bundled plugin in 2026.2 (alias exists since 2025.3.1); earlier IDEs have it in the core. -->
+    <depends optional="true" config-file="glbviewer-jcef.xml">com.intellij.modules.jcef</depends>
+
     <extensions defaultExtensionNs="com.intellij">
-        <fileType
-                name="GLB"
-                implementationClass="com.github.issaloubani.glbviewer.GLBFileType"
-                fieldName="INSTANCE"
-                language="GLB"
-                extensions="glb"/>
-        <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GLBEditorProvider"
-        />
+        <fileType name="GLB"
+                  implementationClass="com.github.issaloubani.glbviewer.GLBFileType"
+                  fieldName="INSTANCE"
+                  extensions="glb"/>
+        <fileType name="STL"
+                  implementationClass="com.github.issaloubani.glbviewer.STLFileType"
+                  fieldName="INSTANCE"
+                  extensions="stl"/>
+        <!-- No extension: the detector gives this type only to .bin files that a sibling .gltf uses. -->
+        <fileType name="glTF Buffer"
+                  implementationClass="com.github.issaloubani.glbviewer.GltfBufferFileType"
+                  fieldName="INSTANCE"/>
+        <fileTypeDetector implementation="com.github.issaloubani.glbviewer.GltfBufferDetector"/>
+        <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GLBEditorProvider"/>
+        <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GltfEditorProvider"/>
+        <notificationGroup id="GLB Viewer" displayType="BALLOON"/>
     </extensions>
 </idea-plugin>
