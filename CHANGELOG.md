@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
 Version 1.0.0 is a rewrite. Pro features will arrive in a later version. Everything in 1.0 stays free.
 
 ### Added
@@ -39,5 +41,6 @@ Version 1.0.0 is a rewrite. Pro features will arrive in a later version. Everyth
 
 - Initial scaffold created from [IntelliJ Platform Plugin Template](https://github.com/JetBrains/intellij-platform-plugin-template)
 
-[Unreleased]: https://github.com/issaloubani/glb-viewer/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/issaloubani/glb-viewer/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/issaloubani/glb-viewer/commits/1.0.0
 [0.0.2]: https://github.com/issaloubani/glb-viewer/commits/v0.0.2
