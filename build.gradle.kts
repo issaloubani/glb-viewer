@@ -50,6 +50,11 @@ intellijPlatform {
     }
 }
 
+changelog {
+    // Release tags have no "v" (build.yml creates them from the bare version), so changelog links must match.
+    versionPrefix = ""
+}
+
 // Viewer (Vite + TypeScript) in viewer/, built with the Node and npm found on PATH
 node {
     nodeProjectDir = layout.projectDirectory.dir("viewer")
