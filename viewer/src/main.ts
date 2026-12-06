@@ -72,7 +72,7 @@ shadowLight.castShadow = true;
 shadowLight.shadow.mapSize.set(1024, 1024);
 shadowLight.shadow.radius = 4;
 stage.add(grid, ground, shadowLight, shadowLight.target);
-stage.visible = false;
+stage.visible = true;
 scene.add(stage);
 
 const draco = new DRACOLoader().setDecoderPath('./draco/');
