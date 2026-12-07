@@ -80,6 +80,11 @@ No restart is needed after installing or updating.
 
 ## Screenshots
 
+![Model Explorer: the selected mesh is highlighted in the 3D view](docs/media/screenshot-5-model-explorer.png)
+![Bounding box with the model's dimensions, axes and the measure tool](docs/media/screenshot-6-measure.png)
+![Scene settings and a custom background colour](docs/media/screenshot-7-scene-settings.png)
+![A PLY point cloud](docs/media/screenshot-8-ply-point-cloud.png)
+![An OBJ file as a split editor with OBJ syntax highlighting](docs/media/screenshot-9-obj-split.png)
 ![The viewer with a glTF model](docs/media/screenshot-1-viewer.png)
 ![A .gltf file as a split editor](docs/media/screenshot-2-gltf-split.png)
 ![Animation controls](docs/media/screenshot-3-animations.png)
@@ -87,6 +92,7 @@ No restart is needed after installing or updating.
 
 Models in the screenshots: ToyCar, SheenChair and WaterBottle from the
 [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) (CC0).
+The OBJ chair and the PLY point cloud were converted from SheenChair and ToyCar.
 RobotExpressive by Tomás Laulhé, modified by Don McCurdy, from the [three.js examples](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive) (CC0).
 
 ## Support the project

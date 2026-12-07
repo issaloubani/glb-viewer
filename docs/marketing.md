@@ -1,8 +1,78 @@
-# GLB Viewer 1.0 launch kit
+# GLB Viewer launch kit
 
 Everything here is a draft to paste or upload by hand. Nothing in this file is published by the build.
 
-## Marketplace listing
+## 1.1
+
+### Marketplace media
+
+Upload in this order (vendor portal, plugin page, *Edit* > *Media*). All are 1600 × 1000:
+
+1. `docs/media/screenshot-5-model-explorer.png`: Model Explorer with the Head mesh highlighted
+2. `docs/media/screenshot-6-measure.png`: bounding box with dimensions, axes and a measurement
+3. `docs/media/screenshot-8-ply-point-cloud.png`: a PLY point cloud
+4. `docs/media/screenshot-9-obj-split.png`: an OBJ file as text plus 3D view, with syntax highlighting
+5. `docs/media/screenshot-7-scene-settings.png`: scene settings and a custom background
+6. to 9. the four 1.0 screenshots, in their 1.0 order
+
+`docs/media/demo.mp4` is the 1.1 video: 1920 × 1080, 67 seconds, captioned, no sound. Upload it to YouTube and
+replace the video link on the Marketplace page. `docs/media/demo.gif` is the README version, without captions.
+
+**Retaking the media**: as for 1.0 below, plus three files made from the CC0 models with
+[glTF-Transform](https://gltf-transform.dev): `models/Robot/Robot.gltf` (`gltf-transform copy Robot.glb Robot/Robot.gltf`),
+`models/formats/SheenChair.obj` and `models/formats/ToyCar-points.ply` (SheenChair converted to OBJ with its base
+colours in an MTL file, ToyCar sampled as 200,000 points coloured by height). Keep the OBJ under 2.5 MB, or the IDE
+shows a file size warning above it.
+
+### YouTube
+
+**Title**: GLB Viewer 1.1: Model Explorer, measure tool, PLY and three.js JSON in JetBrains IDEs
+
+**Description**:
+
+> GLB Viewer 1.1 adds a Model Explorer for glTF files, a measure tool, bounding box and normals overlays,
+> wireframe and point display modes, scene lighting controls, and support for PLY point clouds, three.js JSON models
+> and OBJ syntax highlighting. Free and open source.
+>
+> Install: https://plugins.jetbrains.com/plugin/22024-glb-viewer
+> Source and issues: https://github.com/issaloubani/glb-viewer
+>
+> Models: SheenChair, ToyCar and WaterBottle from the Khronos glTF Sample Assets (CC0).
+> RobotExpressive by Tomás Laulhé, modified by Don McCurdy, from the three.js examples (CC0).
+
+### LinkedIn
+
+Upload the video to the post itself rather than linking YouTube: LinkedIn plays native video inline, muted, so the
+captions carry it. A 4:5 cut fills more of the feed on phones than the 16:9 one.
+
+> GLB Viewer 1.1 is out. It's a free JetBrains plugin for looking at 3D models without leaving the IDE.
+>
+> New in this version:
+> • Model Explorer: browse a glTF file's nodes, meshes and materials. Click one to highlight it in 3D, double-click to jump to its JSON
+> • Moving the caret in a .gltf file highlights the part under it
+> • Measure tool, bounding box with dimensions, axes and vertex normals
+> • Wireframe and point display modes
+> • Light intensity, environment rotation and shadow controls
+> • PLY point clouds, three.js JSON models, and OBJ files with syntax highlighting
+>
+> Everything is free and open source. It works in IntelliJ IDEA, WebStorm, PyCharm and the other JetBrains IDEs, 2024.2 and newer.
+>
+> Install it from Settings > Plugins by searching "GLB Viewer", or here:
+> https://plugins.jetbrains.com/plugin/22024-glb-viewer
+>
+> Feedback and feature requests are welcome.
+>
+> #gamedev #threejs #gltf #3d #jetbrains
+
+### X / Bluesky / Mastodon
+
+> GLB Viewer 1.1 for JetBrains IDEs: a Model Explorer for glTF, a measure tool, wireframe and point modes,
+> PLY point clouds, three.js JSON and OBJ highlighting. Free and open source.
+> https://plugins.jetbrains.com/plugin/22024-glb-viewer #threejs #glTF #gamedev
+
+## 1.0
+
+### Marketplace listing
 
 The description and change notes come from the build: the README "Plugin description" section and `CHANGELOG.md`.
 When the Marketplace asks which description to keep, keep the one from `plugin.xml`.
@@ -38,7 +108,7 @@ Screenshots 1 to 3 use the Dark theme and screenshot 4 uses Light with Light Hea
 
 **Tags**: pick the closest existing ones, for example graphics, 3D, viewer, web development, game development.
 
-## YouTube
+### YouTube
 
 **Title**: GLB Viewer 1.0: view glTF, GLB, OBJ and STL models in JetBrains IDEs
 
@@ -57,11 +127,11 @@ Screenshots 1 to 3 use the Dark theme and screenshot 4 uses Light with Light Hea
 
 All models in the media are CC0, so the credits are a courtesy, not a license requirement.
 
-## Launch posts
+### Launch posts
 
 Post after the Marketplace approves 1.0, and link to the Marketplace page. Check each community's self-promotion rules first.
 
-### r/IntelliJIDEA and r/Jetbrains
+#### r/IntelliJIDEA and r/Jetbrains
 
 **Title**: GLB Viewer 1.0: open glTF, GLB, OBJ and STL models in an editor tab
 
@@ -82,7 +152,7 @@ Post after the Marketplace approves 1.0, and link to the Marketplace page. Check
 
 Attach the demo GIF or screenshot 1.
 
-### r/threejs
+#### r/threejs
 
 **Title**: I rebuilt my JetBrains plugin around three.js: a glTF viewer inside the IDE
 
@@ -95,7 +165,7 @@ Attach the demo GIF or screenshot 1.
 >
 > Free and open source: https://github.com/issaloubani/glb-viewer
 
-### X / Bluesky / Mastodon
+#### X / Bluesky / Mastodon
 
 > GLB Viewer 1.0 is out for JetBrains IDEs. Open .glb, .gltf, .obj and .stl models in an editor tab:
 > PBR lighting, animations, JSON next to the 3D view, live reload. Free and open source.
@@ -103,7 +173,7 @@ Attach the demo GIF or screenshot 1.
 
 Attach `docs/media/demo.gif` or `docs/media/demo.mp4`.
 
-### LinkedIn
+#### LinkedIn
 
 > I first published GLB Viewer in 2023 to look at 3D models without leaving the IDE. It passed 8,000 downloads,
 > and version 1.0 is a full rewrite: a three.js viewer that runs inside the IDE, with no background server.
@@ -111,7 +181,7 @@ Attach `docs/media/demo.gif` or `docs/media/demo.mp4`.
 > Free and open source. Feedback welcome.
 > https://plugins.jetbrains.com/plugin/22024-glb-viewer
 
-## Before posting
+### Before posting
 
 - [ ] Marketplace has approved 1.0
 - [ ] Screenshots uploaded in order, YouTube link added
