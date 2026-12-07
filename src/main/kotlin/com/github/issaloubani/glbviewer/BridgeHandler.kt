@@ -39,5 +39,5 @@ internal class BridgeHandler(private val project: Project, private val file: Vir
     }
 }
 
-private fun JsonObject.string(name: String): String? =
+internal fun JsonObject.string(name: String): String? =
     get(name)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString

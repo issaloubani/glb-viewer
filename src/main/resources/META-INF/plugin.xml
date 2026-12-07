@@ -37,5 +37,7 @@
         <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GLBEditorProvider"/>
         <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GltfEditorProvider"/>
         <notificationGroup id="GLB Viewer" displayType="BALLOON"/>
+        <toolWindow id="Model Explorer" anchor="right" icon="/icons/glbFile.svg"
+                    factoryClass="com.github.issaloubani.glbviewer.ModelExplorerFactory"/>
     </extensions>
 </idea-plugin>

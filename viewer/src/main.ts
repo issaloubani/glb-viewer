@@ -2,7 +2,7 @@ import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
@@ -13,6 +13,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { sceneControls } from './scene-controls';
 import { bridgeReady, send, type Theme } from './bridge';
 import { initInspect } from './inspect';
+import { highlight, setHighlightModel } from './highlight';
 
 const SUPPORT_URL = 'https://github.com/issaloubani/glb-viewer#support-the-project';
 const VIEW_DIR = new THREE.Vector3(0.55, 0.4, 1).normalize();
@@ -31,7 +32,7 @@ let dirty = true;
 const invalidate = () => void (dirty = true);
 
 // Defined before any model loads (docs/bridge.md).
-window.glbViewer = { bridgeReady, reload: () => void load(true), setTheme };
+window.glbViewer = { bridgeReady, reload: () => void load(true), setTheme, highlight: (t) => { highlight(t); invalidate(); } };
 send({ type: 'ready' });
 
 // ---- Renderer, camera, environment ----
@@ -125,7 +126,7 @@ const errorEl = $('error');
 let model: THREE.Object3D | null = null;
 let loadId = 0;
 
-type Loaded = { object: THREE.Object3D; animations: THREE.AnimationClip[] };
+type Loaded = { object: THREE.Object3D; animations: THREE.AnimationClip[]; associations?: GLTFParser['associations'] };
 
 async function parse(url: string, manager: THREE.LoadingManager, onProgress: (e: ProgressEvent) => void): Promise<Loaded> {
   switch (ext) {
@@ -133,7 +134,7 @@ async function parse(url: string, manager: THREE.LoadingManager, onProgress: (e:
     case 'gltf': {
       const loader = new GLTFLoader(manager).setDRACOLoader(draco).setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
       const gltf = await loader.loadAsync(url, onProgress);
-      return { object: gltf.scene ?? new THREE.Group(), animations: gltf.animations };
+      return { object: gltf.scene ?? new THREE.Group(), animations: gltf.animations, associations: gltf.parser.associations };
     }
     case 'obj': {
       const text = (await new THREE.FileLoader(manager).loadAsync(url, onProgress)) as string;
@@ -235,7 +236,7 @@ async function load(reload = false) {
   showProgress(null);
   loadingEl.hidden = false;
   try {
-    const { object, animations } = await parse(modelUrl, manager, (e) => {
+    const { object, animations, associations } = await parse(modelUrl, manager, (e) => {
       if (id === loadId) showProgress(e.lengthComputable && e.total ? e.loaded / e.total : null);
     });
     if (id !== loadId) return dispose(object);
@@ -254,6 +255,7 @@ async function load(reload = false) {
     if (first) frame(); // reload keeps the camera where the user left it
     setAnimations(object, animations);
     const stats = countStats(object, animations.length);
+    setHighlightModel(object, associations); // after countStats: overlays are meshes too
     showStats(stats);
     errorEl.hidden = true;
     send({ type: 'loaded', stats });

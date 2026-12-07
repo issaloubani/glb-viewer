@@ -27,6 +27,7 @@ import javax.swing.JComponent
 /** Files whose change makes the viewer reload: the model and what it may reference from its directory. */
 private val RELATED_EXTENSIONS = setOf("bin", "png", "jpg", "jpeg", "webp", "ktx2", "gltf", "glb", "obj", "mtl", "stl", "ply")
 private const val RELOAD_DELAY_MS = 300
+private const val HIGHLIGHT_JS = "window.glbViewer && window.glbViewer.highlight("
 
 /** One JCEF browser showing the bundled three.js viewer for [file]. See docs/bridge.md for the contract. */
 internal class ViewerPanel(project: Project, private val file: VirtualFile) : Disposable {
@@ -87,6 +88,15 @@ internal class ViewerPanel(project: Project, private val file: VirtualFile) : Di
         val model = URLEncoder.encode(file.name, Charsets.UTF_8)
         val dark = if (theme.dark) 1 else 0
         return "$ORIGIN/viewer/index.html?model=$model&ext=${file.modelExtension}&bg=${theme.bg}&fg=${theme.fg}&dark=$dark"
+    }
+
+    /** Highlights element [index] of glTF array [section] ("materials", "meshes" or "nodes"); anything else clears. */
+    fun highlight(section: String?, index: Int) {
+        // Only a known kind and an integer reach the script.
+        val kind = section?.let { HIGHLIGHT_KINDS[it] }
+        val target = if (kind != null && index >= 0) """{kind:"$kind",index:$index}""" else "null"
+        pendingScripts.removeIf { it.startsWith(HIGHLIGHT_JS) } // a hidden view replays only the latest highlight
+        runJsWhenShown("$HIGHLIGHT_JS$target);")
     }
 
     private fun runJs(script: String) = browser.cefBrowser.executeJavaScript(script, browser.cefBrowser.url, 0)
