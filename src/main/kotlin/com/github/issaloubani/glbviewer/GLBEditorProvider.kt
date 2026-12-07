@@ -70,6 +70,8 @@ internal fun isThreeJsModel(file: VirtualFile): Boolean = file.modelExtension ==
 /**
  * Top-level `metadata.type` of a JSON [head] (possibly cut off) if it is a three.js model type: "Object" (Object/Scene
  * format) or "BufferGeometry". three.js writes `metadata` first, so the head is enough; null if it isn't found in it.
+ * A numeric `metadata.version`, which every three.js `toJSON` writes, is required too, so other JSON that merely has a
+ * `metadata.type` keeps its normal editor.
  */
 internal fun threeJsModelType(head: ByteArray): String? = try {
     JsonReader(head.inputStream().reader()).use { reader ->
@@ -80,13 +82,17 @@ internal fun threeJsModelType(head: ByteArray): String? = try {
                 continue
             }
             reader.beginObject()
+            var type: String? = null
+            var versioned = false
             while (reader.hasNext()) {
-                if (reader.nextName() == "type" && reader.peek() == JsonToken.STRING) {
-                    return reader.nextString().takeIf { it == "Object" || it == "BufferGeometry" }
+                val name = reader.nextName()
+                if (name == "type" && reader.peek() == JsonToken.STRING) type = reader.nextString()
+                else {
+                    if (name == "version" && reader.peek() == JsonToken.NUMBER) versioned = true
+                    reader.skipValue()
                 }
-                reader.skipValue()
             }
-            return null
+            return type.takeIf { versioned && (it == "Object" || it == "BufferGeometry") }
         }
         null
     }
