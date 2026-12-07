@@ -12,7 +12,7 @@ import java.net.URLDecoder
 import javax.swing.Icon
 import javax.swing.JComponent
 
-private const val MAX_GLTF_SCAN_BYTES = 10L * 1024 * 1024
+internal const val MAX_GLTF_SCAN_BYTES = 10L * 1024 * 1024
 
 /** A .bin buffer used by a .gltf in the same directory. Other .bin files are left to the IDE. */
 object GltfBufferFileType : FileType {

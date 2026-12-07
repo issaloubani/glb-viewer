@@ -54,6 +54,7 @@ export function initInspect({ scene, camera, canvas, ext, invalidate, toggle }: 
     let skipped = 0;
     let missing = 0;
     model?.traverse((o) => {
+      if (o.userData.highlight) return; // highlight.ts overlay, not part of the model
       const mesh = o as THREE.Mesh;
       for (const m of ([] as THREE.Material[]).concat(mesh.material ?? [])) if ('wireframe' in m) m.wireframe = mode === 'wireframe';
       if ((o as THREE.InstancedMesh).isInstancedMesh) return; // overlays would show only the first instance
