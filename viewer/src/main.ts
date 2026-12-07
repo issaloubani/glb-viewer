@@ -9,10 +9,10 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { sceneControls } from './scene-controls';
 import { bridgeReady, send, type Theme } from './bridge';
 
 const SUPPORT_URL = 'https://github.com/issaloubani/glb-viewer#support-the-project';
-const NEUTRAL_GREY = '#767676';
 const VIEW_DIR = new THREE.Vector3(0.55, 0.4, 1).normalize();
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -80,27 +80,6 @@ const draco = new DRACOLoader().setDecoderPath('./draco/');
 const ktx2 = new KTX2Loader().setTranscoderPath('./basis/').detectSupport(renderer);
 
 // ---- Settings ----
-
-const LIGHTING = { studio: [1, false, false], soft: [0.55, true, false], dark: [0.12, false, true] } as const;
-const TONE = { aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, neutral: THREE.NeutralToneMapping } as const;
-
-const lightingSelect = $<HTMLSelectElement>('lighting');
-const backgroundSelect = $<HTMLSelectElement>('background');
-const toneSelect = $<HTMLSelectElement>('tone');
-
-function applySettings() {
-  const [env, soft, dark] = LIGHTING[lightingSelect.value as keyof typeof LIGHTING];
-  scene.environmentIntensity = env;
-  hemi.visible = soft;
-  key.visible = dark;
-  renderer.toneMapping = TONE[toneSelect.value as keyof typeof TONE];
-  const mode = backgroundSelect.value;
-  viewport.classList.toggle('checker', mode === 'transparent');
-  const bg = mode === 'neutral' ? NEUTRAL_GREY : getComputedStyle(root).getPropertyValue('--bg').trim() || '#000';
-  scene.background = mode === 'transparent' ? null : new THREE.Color(bg);
-  invalidate();
-}
-for (const s of [lightingSelect, backgroundSelect, toneSelect]) s.addEventListener('change', applySettings);
 
 function setTheme(theme: Theme) {
   for (const k of ['bg', 'fg'] as const) {
@@ -374,6 +353,10 @@ function measure(object: THREE.Object3D) {
 
 // Fits the 8 box corners rather than the bounding sphere, which leaves flat or long models small.
 function frame() {
+  // Spend the damping momentum of a recent drag now, or it carries the camera off the framed view.
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
   const tanH = tanV * camera.aspect;
   const right = new THREE.Vector3().crossVectors(camera.up, VIEW_DIR).normalize();
@@ -504,6 +487,13 @@ playButton.addEventListener('click', () => {
   syncTimeline();
   invalidate();
 });
+$('stop').addEventListener('click', () => {
+  if (!action || !mixer) return;
+  action.reset().paused = true;
+  mixer.update(0);
+  syncTimeline();
+  invalidate();
+});
 speedSelect.addEventListener('change', () => mixer && (mixer.timeScale = Number(speedSelect.value)));
 openUpwards(clipSelect);
 openUpwards(speedSelect);
@@ -547,7 +537,7 @@ renderer.setAnimationLoop((t) => {
 });
 
 $('file').textContent = $('file').title = modelName;
-applySettings();
+const applySettings = sceneControls({ scene, renderer, controls, viewport, hemi, key, stage, grid, ground, shadowLight, invalidate, frame });
 resize();
 if (modelName) void load();
 else fail('No model file was given.');
