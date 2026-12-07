@@ -1,6 +1,7 @@
 import com.github.gradle.node.npm.task.NpmTask
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
@@ -16,6 +17,7 @@ dependencies {
     // IntelliJ Platform Gradle Plugin Dependencies Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
     intellijPlatform {
         intellijIdeaCommunity("2024.2.6")
+        bundledPlugin("org.jetbrains.plugins.textmate") // optional at runtime, see glbviewer-textmate.xml
         testFramework(TestFrameworkType.Platform)
     }
 }
@@ -76,6 +78,14 @@ tasks {
     processResources {
         from(buildViewer) {
             into("viewer")
+        }
+    }
+
+    // TextMate reads bundles from disk, so the OBJ/MTL bundle ships as a folder in the plugin, next to lib/.
+    // Every sandbox task, not only prepareSandbox: runIde and the tests use their own (prepareSandbox_runIde, ...).
+    withType<PrepareSandboxTask>().configureEach {
+        from(layout.projectDirectory.dir("src/main/textmate")) {
+            into(pluginName.map { "$it/textmate" })
         }
     }
 }

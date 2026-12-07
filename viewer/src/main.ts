@@ -2,17 +2,20 @@ import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { sceneControls } from './scene-controls';
 import { bridgeReady, send, type Theme } from './bridge';
+import { initInspect } from './inspect';
+import { highlight, setHighlightModel } from './highlight';
 
 const SUPPORT_URL = 'https://github.com/issaloubani/glb-viewer#support-the-project';
-const NEUTRAL_GREY = '#767676';
 const VIEW_DIR = new THREE.Vector3(0.55, 0.4, 1).normalize();
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -29,7 +32,7 @@ let dirty = true;
 const invalidate = () => void (dirty = true);
 
 // Defined before any model loads (docs/bridge.md).
-window.glbViewer = { bridgeReady, reload: () => void load(true), setTheme };
+window.glbViewer = { bridgeReady, reload: () => void load(true), setTheme, highlight: (t) => { highlight(t); invalidate(); } };
 send({ type: 'ready' });
 
 // ---- Renderer, camera, environment ----
@@ -81,27 +84,6 @@ const ktx2 = new KTX2Loader().setTranscoderPath('./basis/').detectSupport(render
 
 // ---- Settings ----
 
-const LIGHTING = { studio: [1, false, false], soft: [0.55, true, false], dark: [0.12, false, true] } as const;
-const TONE = { aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, neutral: THREE.NeutralToneMapping } as const;
-
-const lightingSelect = $<HTMLSelectElement>('lighting');
-const backgroundSelect = $<HTMLSelectElement>('background');
-const toneSelect = $<HTMLSelectElement>('tone');
-
-function applySettings() {
-  const [env, soft, dark] = LIGHTING[lightingSelect.value as keyof typeof LIGHTING];
-  scene.environmentIntensity = env;
-  hemi.visible = soft;
-  key.visible = dark;
-  renderer.toneMapping = TONE[toneSelect.value as keyof typeof TONE];
-  const mode = backgroundSelect.value;
-  viewport.classList.toggle('checker', mode === 'transparent');
-  const bg = mode === 'neutral' ? NEUTRAL_GREY : getComputedStyle(root).getPropertyValue('--bg').trim() || '#000';
-  scene.background = mode === 'transparent' ? null : new THREE.Color(bg);
-  invalidate();
-}
-for (const s of [lightingSelect, backgroundSelect, toneSelect]) s.addEventListener('change', applySettings);
-
 function setTheme(theme: Theme) {
   for (const k of ['bg', 'fg'] as const) {
     const hex = /^#?([0-9a-f]{6})$/i.exec(String(theme?.[k] ?? ''))?.[1];
@@ -121,12 +103,8 @@ function toggle(id: string, apply: (on: boolean) => void) {
   });
 }
 
-let wireframe = false;
 toggle('rotate', (on) => (controls.autoRotate = on));
-toggle('wireframe', (on) => {
-  wireframe = on;
-  applyWireframe();
-});
+const inspect = initInspect({ scene, camera, canvas: renderer.domElement, ext, invalidate, toggle });
 toggle('ground', (on) => (stage.visible = on));
 $('frame').addEventListener('click', frame);
 addEventListener('keydown', (e) => {
@@ -148,7 +126,7 @@ const errorEl = $('error');
 let model: THREE.Object3D | null = null;
 let loadId = 0;
 
-type Loaded = { object: THREE.Object3D; animations: THREE.AnimationClip[] };
+type Loaded = { object: THREE.Object3D; animations: THREE.AnimationClip[]; associations?: GLTFParser['associations'] };
 
 async function parse(url: string, manager: THREE.LoadingManager, onProgress: (e: ProgressEvent) => void): Promise<Loaded> {
   switch (ext) {
@@ -156,26 +134,42 @@ async function parse(url: string, manager: THREE.LoadingManager, onProgress: (e:
     case 'gltf': {
       const loader = new GLTFLoader(manager).setDRACOLoader(draco).setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
       const gltf = await loader.loadAsync(url, onProgress);
-      return { object: gltf.scene ?? new THREE.Group(), animations: gltf.animations };
+      return { object: gltf.scene ?? new THREE.Group(), animations: gltf.animations, associations: gltf.parser.associations };
     }
     case 'obj': {
       const text = (await new THREE.FileLoader(manager).loadAsync(url, onProgress)) as string;
       const loader = new OBJLoader(manager);
       const materials = await loadMtl(text, manager);
       if (materials) loader.setMaterials(materials);
-      const object = loader.parse(text);
-      object.traverse((o) => {
-        if (o instanceof THREE.Mesh) o.material = Array.isArray(o.material) ? o.material.map(toStandard) : toStandard(o.material);
-      });
-      return { object, animations: [] };
+      return { object: standardize(loader.parse(text)), animations: [] };
     }
     case 'stl': {
       const geometry = await new STLLoader(manager).loadAsync(url, onProgress);
       const material = new THREE.MeshStandardMaterial({ color: 0xbcbcbc, roughness: 0.5, metalness: 0.1, vertexColors: geometry.hasAttribute('color') });
       return { object: new THREE.Mesh(geometry, material), animations: [] };
     }
+    case 'ply': {
+      const geometry = await new PLYLoader(manager).loadAsync(url, onProgress);
+      if (geometry.index) return { object: meshOf(geometry), animations: [] };
+      // No faces: a point cloud. Points are sized in world units, finer the denser the cloud.
+      geometry.computeBoundingSphere();
+      const r = geometry.boundingSphere?.radius || 1;
+      const size = r * THREE.MathUtils.clamp(2 / Math.sqrt(geometry.attributes.position.count), 0.002, 0.05);
+      const vertexColors = geometry.hasAttribute('color');
+      return { object: new THREE.Points(geometry, new THREE.PointsMaterial({ size, color: vertexColors ? 0xffffff : 0xbcbcbc, vertexColors })), animations: [] };
+    }
+    case 'json': {
+      // three.js JSON model: Object/Scene format, or a single BufferGeometry.
+      const json = JSON.parse((await new THREE.FileLoader(manager).loadAsync(url, onProgress)) as string);
+      if (json?.metadata?.type === 'BufferGeometry') return { object: meshOf(new THREE.BufferGeometryLoader(manager).parse(json)), animations: [] };
+      const object = standardize(await new THREE.ObjectLoader(manager).setResourcePath(modelDir).parseAsync(json));
+      // The three.js editor stores clips on the object that owns them, not always on the root.
+      const animations = new Set<THREE.AnimationClip>();
+      object.traverse((o) => o.animations.forEach((c) => animations.add(c)));
+      return { object, animations: [...animations] };
+    }
     default:
-      throw new Error(`Unsupported file type ".${ext}". Supported: .glb, .gltf, .obj, .stl`);
+      throw new Error(`Unsupported file type ".${ext}". Supported: .glb, .gltf, .obj, .stl, .ply, three.js .json`);
   }
 }
 
@@ -195,8 +189,16 @@ async function loadMtl(objText: string, manager: THREE.LoadingManager): Promise<
 }
 
 // OBJ/MTL materials are Phong, which ignores the environment map and renders black under IBL.
+/** Phong and Lambert ignore the environment light, so under the Studio preset they would render nearly black. */
+function standardize(object: THREE.Object3D): THREE.Object3D {
+  object.traverse((o) => {
+    if (o instanceof THREE.Mesh) o.material = Array.isArray(o.material) ? o.material.map(toStandard) : toStandard(o.material);
+  });
+  return object;
+}
+
 function toStandard(m: THREE.Material): THREE.Material {
-  if (!(m instanceof THREE.MeshPhongMaterial)) return m;
+  if (!(m instanceof THREE.MeshPhongMaterial || m instanceof THREE.MeshLambertMaterial)) return m;
   m.dispose();
   return new THREE.MeshStandardMaterial({
     name: m.name,
@@ -215,6 +217,13 @@ function toStandard(m: THREE.Material): THREE.Material {
   });
 }
 
+// A bare geometry (PLY, three.js BufferGeometry) as a grey mesh, or white so its vertex colours show unchanged.
+function meshOf(geometry: THREE.BufferGeometry): THREE.Mesh {
+  if (!geometry.hasAttribute('normal')) geometry.computeVertexNormals();
+  const vertexColors = geometry.hasAttribute('color');
+  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: vertexColors ? 0xffffff : 0xbcbcbc, roughness: 0.5, metalness: 0.1, vertexColors }));
+}
+
 async function load(reload = false) {
   const id = ++loadId;
   const manager = new THREE.LoadingManager();
@@ -227,7 +236,7 @@ async function load(reload = false) {
   showProgress(null);
   loadingEl.hidden = false;
   try {
-    const { object, animations } = await parse(modelUrl, manager, (e) => {
+    const { object, animations, associations } = await parse(modelUrl, manager, (e) => {
       if (id === loadId) showProgress(e.lengthComputable && e.total ? e.loaded / e.total : null);
     });
     if (id !== loadId) return dispose(object);
@@ -241,11 +250,12 @@ async function load(reload = false) {
       if ((o as THREE.Mesh).isMesh) o.castShadow = true;
     });
     scene.add(object);
-    applyWireframe();
+    inspect.setModel(object);
     measure(object);
     if (first) frame(); // reload keeps the camera where the user left it
     setAnimations(object, animations);
     const stats = countStats(object, animations.length);
+    setHighlightModel(object, associations); // after countStats: overlays are meshes too
     showStats(stats);
     errorEl.hidden = true;
     send({ type: 'loaded', stats });
@@ -294,12 +304,6 @@ function dispose(object: THREE.Object3D) {
       for (const t of texturesOf(m)) t.dispose();
       m.dispose();
     }
-  });
-}
-
-function applyWireframe() {
-  model?.traverse((o) => {
-    for (const m of materialsOf(o)) if ('wireframe' in m) m.wireframe = wireframe;
   });
 }
 
@@ -374,6 +378,10 @@ function measure(object: THREE.Object3D) {
 
 // Fits the 8 box corners rather than the bounding sphere, which leaves flat or long models small.
 function frame() {
+  // Spend the damping momentum of a recent drag now, or it carries the camera off the framed view.
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
   const tanH = tanV * camera.aspect;
   const right = new THREE.Vector3().crossVectors(camera.up, VIEW_DIR).normalize();
@@ -415,6 +423,11 @@ function countStats(object: THREE.Object3D, animations: number): Stats {
   const textures = new Set<THREE.Texture>();
   object.traverse((o) => {
     const mesh = o as THREE.Mesh;
+    // A point cloud has no triangles: its points count as vertices.
+    if ((o as THREE.Points).isPoints) {
+      vertices += (o as THREE.Points).geometry.attributes.position?.count ?? 0;
+      for (const m of materialsOf(o)) materials.add(m);
+    }
     if (!mesh.isMesh) return;
     const instances = (o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh).count : 1;
     const g = mesh.geometry;
@@ -504,6 +517,13 @@ playButton.addEventListener('click', () => {
   syncTimeline();
   invalidate();
 });
+$('stop').addEventListener('click', () => {
+  if (!action || !mixer) return;
+  action.reset().paused = true;
+  mixer.update(0);
+  syncTimeline();
+  invalidate();
+});
 speedSelect.addEventListener('change', () => mixer && (mixer.timeScale = Number(speedSelect.value)));
 openUpwards(clipSelect);
 openUpwards(speedSelect);
@@ -547,7 +567,7 @@ renderer.setAnimationLoop((t) => {
 });
 
 $('file').textContent = $('file').title = modelName;
-applySettings();
+const applySettings = sceneControls({ scene, renderer, controls, viewport, hemi, key, stage, grid, ground, shadowLight, invalidate, frame });
 resize();
 if (modelName) void load();
 else fail('No model file was given.');

@@ -7,7 +7,7 @@
 ![GLB Viewer demo](docs/media/demo.gif)
 
 <!-- Plugin description -->
-Open glTF, GLB, OBJ and STL 3D models in an editor tab of your JetBrains IDE.
+Open glTF, GLB, OBJ, STL, PLY and three.js JSON 3D models in an editor tab of your JetBrains IDE.
 
 GLB Viewer renders models with physically based materials, plays their animations and reloads them when the files change on disk. The viewer ships inside the plugin: it needs no network access, no local server and no IDE restart.
 
@@ -15,25 +15,34 @@ GLB Viewer renders models with physically based materials, plays their animation
 
 - `.glb` and `.gltf`, with external `.bin` buffers and textures
 - Draco, Meshopt and KTX2 compressed models
-- `.obj` with its `.mtl` materials, and `.stl`
+- `.obj` with its `.mtl` materials, `.stl`, and `.ply` meshes and point clouds
+- three.js JSON models (`.json`)
 
 **Viewing**
 
-- Image-based lighting with Studio, Soft and Dark presets; ACES Filmic, AgX and Neutral tone mapping
-- Orbit, pan and zoom; press F to frame the model; auto-rotate
-- Wireframe mode, and a ground grid with a shadow
-- The background follows the IDE theme, light or dark
+- Image-based lighting with Studio, Soft and Dark presets, adjustable intensity and rotation; ACES Filmic, AgX and Neutral tone mapping
+- Orbit, pan and zoom; press F to frame the model, R to reset the view; auto-rotate
+- Shaded, wireframe and points display modes, and a ground grid with a shadow
+- The background follows the IDE theme, or pick a colour
+
+**Inspecting**
+
+- Normals overlay, axes, and a bounding box with the model's dimensions
+- Measure tool: click two points on the model to see the distance between them
 
 **Working with glTF files**
 
 - A `.gltf` file opens as a split editor: its JSON on one side, the model on the other
+- The Model Explorer tool window lists scenes, nodes, meshes, materials, textures, accessors and animations. Select an item to highlight it in 3D, double-click to jump to its JSON
+- Moving the caret in the JSON highlights the material, mesh or node under it
 - A `.bin` buffer opens the model that uses it
 - The view reloads when the model or one of its textures changes, and keeps the camera where it was
 - A status bar shows triangles, vertices, meshes, materials, textures and animations
+- `.obj` and three.js JSON files also open as editable text next to the model, with OBJ and MTL syntax highlighting
 
 **Animations**
 
-- Pick a clip, play or pause, scrub the timeline, change the speed and loop
+- Pick a clip, play, pause or stop, scrub the timeline, change the speed and loop
 
 **Screenshots**
 
@@ -61,14 +70,21 @@ No restart is needed after installing or updating.
 
 ## Usage
 
-1. Open a `.glb`, `.gltf`, `.obj` or `.stl` file from the Project view. It opens in the viewer.
-   A `.gltf` file opens as a split editor, with the JSON on one side and the model on the other.
+1. Open a `.glb`, `.gltf`, `.obj`, `.stl` or `.ply` file from the Project view. It opens in the viewer.
+   `.gltf`, `.obj` and three.js JSON files open as a split editor, with the text on one side and the model on the other.
 2. Drag to orbit, right-drag to pan and scroll to zoom. Press <kbd>F</kbd> to frame the model.
-3. Use the toolbar for lighting, background, tone mapping, wireframe, the ground grid and screenshots.
-4. For an animated model, pick a clip in the bar under the view.
+3. Use the toolbar for display modes, overlays, the measure tool (<kbd>M</kbd>), lighting, background, tone mapping,
+   the ground grid and screenshots. Press <kbd>R</kbd> to reset the view.
+4. For a glTF or GLB model, open the Model Explorer tool window on the right to browse its structure.
+5. For an animated model, pick a clip in the bar under the view.
 
 ## Screenshots
 
+![Model Explorer: the selected mesh is highlighted in the 3D view](docs/media/screenshot-5-model-explorer.png)
+![Bounding box with the model's dimensions, axes and the measure tool](docs/media/screenshot-6-measure.png)
+![Scene settings and a custom background colour](docs/media/screenshot-7-scene-settings.png)
+![A PLY point cloud](docs/media/screenshot-8-ply-point-cloud.png)
+![An OBJ file as a split editor with OBJ syntax highlighting](docs/media/screenshot-9-obj-split.png)
 ![The viewer with a glTF model](docs/media/screenshot-1-viewer.png)
 ![A .gltf file as a split editor](docs/media/screenshot-2-gltf-split.png)
 ![Animation controls](docs/media/screenshot-3-animations.png)
@@ -76,6 +92,7 @@ No restart is needed after installing or updating.
 
 Models in the screenshots: ToyCar, SheenChair and WaterBottle from the
 [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) (CC0).
+The OBJ chair and the PLY point cloud were converted from SheenChair and ToyCar.
 RobotExpressive by Tomás Laulhé, modified by Don McCurdy, from the [three.js examples](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive) (CC0).
 
 ## Support the project

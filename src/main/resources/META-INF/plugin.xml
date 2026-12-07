@@ -12,6 +12,8 @@
     <depends optional="true" config-file="glbviewer-json.xml">com.intellij.modules.json</depends>
     <!-- JCEF moved to a bundled plugin in 2026.2 (alias exists since 2025.3.1); earlier IDEs have it in the core. -->
     <depends optional="true" config-file="glbviewer-jcef.xml">com.intellij.modules.jcef</depends>
+    <!-- OBJ/MTL highlighting as a TextMate bundle: it yields to real file types such as the Wavefront OBJ plugin's. -->
+    <depends optional="true" config-file="glbviewer-textmate.xml">org.jetbrains.plugins.textmate</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType name="GLB"
@@ -27,8 +29,15 @@
                   implementationClass="com.github.issaloubani.glbviewer.GltfBufferFileType"
                   fieldName="INSTANCE"/>
         <fileTypeDetector implementation="com.github.issaloubani.glbviewer.GltfBufferDetector"/>
+        <!-- No extension, so no conflict with other plugins that register .ply: the detector only sees unclaimed .ply files. -->
+        <fileType name="PLY Model"
+                  implementationClass="com.github.issaloubani.glbviewer.PLYFileType"
+                  fieldName="INSTANCE"/>
+        <fileTypeDetector implementation="com.github.issaloubani.glbviewer.PLYDetector"/>
         <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GLBEditorProvider"/>
         <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GltfEditorProvider"/>
         <notificationGroup id="GLB Viewer" displayType="BALLOON"/>
+        <toolWindow id="Model Explorer" anchor="right" icon="/icons/glbFile.svg"
+                    factoryClass="com.github.issaloubani.glbviewer.ModelExplorerFactory"/>
     </extensions>
 </idea-plugin>

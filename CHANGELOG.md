@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+### Added
+
+- Model Explorer tool window: the structure of a glTF or GLB model (scenes, nodes, meshes, materials, textures, accessors, animations). Select an item to highlight it in the 3D view, double-click to jump to it in the glTF JSON
+- Moving the caret in a `.gltf` file highlights the material, mesh or node under it in the 3D view
+- Display modes: shaded, wireframe and points
+- Normals overlay, axes, and a bounding box with the model's dimensions
+- Measure tool (M): click two points on the model to see the distance between them
+- Scene settings: environment light intensity and rotation, and a ground shadow toggle
+- Custom background colour
+- R resets the camera and all view settings
+- Stop button for animations
+- `.ply` meshes and point clouds
+- three.js JSON models (`.json`), shown next to their editable JSON
+- `.obj` files open as editable text next to the 3D view, with OBJ and MTL syntax highlighting. When the Wavefront OBJ plugin is installed, its editor and highlighting are kept
+
+### Changed
+
+- Auto-rotate pauses while the pointer is over the 3D view
+- Phong and Lambert materials in OBJ and three.js JSON models render with environment lighting instead of nearly black
+
 ## [1.0.0] - 2026-12-06
 
 Version 1.0.0 is a rewrite. Pro features will arrive in a later version. Everything in 1.0 stays free.

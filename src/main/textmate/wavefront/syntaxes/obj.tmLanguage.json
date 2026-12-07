@@ -1,0 +1,37 @@
+{
+  "name": "Wavefront OBJ",
+  "scopeName": "source.wavefront-obj",
+  "patterns": [
+    { "include": "#comment" },
+    {
+      "match": "^\\s*(mtllib|maplib)\\b([^#]*)",
+      "captures": {
+        "1": { "name": "keyword.other.obj" },
+        "2": { "name": "string.unquoted.file.obj" }
+      }
+    },
+    {
+      "match": "^\\s*(usemtl|usemap|o|g|mg)\\b([^#]*)",
+      "captures": {
+        "1": { "name": "keyword.other.obj" },
+        "2": { "name": "entity.name.section.obj" }
+      }
+    },
+    {
+      "match": "^\\s*(vt|vn|vp|v|f|l|p|s|cstype|deg|bmat|step|curv2|curv|surf|parm|trim|hole|scrv|sp|end|con|lod|bevel|c_interp|d_interp|shadow_obj|trace_obj|ctech|stech|call|csh)\\b",
+      "name": "keyword.other.obj"
+    },
+    { "match": "\\b(on|off)\\b", "name": "constant.language.obj" },
+    {
+      "match": "(?<![\\w.])[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?(?![\\w.])",
+      "name": "constant.numeric.obj"
+    },
+    { "match": "/", "name": "punctuation.separator.index.obj" }
+  ],
+  "repository": {
+    "comment": {
+      "match": "#.*$",
+      "name": "comment.line.number-sign.obj"
+    }
+  }
+}
