@@ -8,6 +8,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { sceneControls } from './scene-controls';
 import { bridgeReady, send, type Theme } from './bridge';
@@ -150,8 +151,28 @@ async function parse(url: string, manager: THREE.LoadingManager, onProgress: (e:
       const material = new THREE.MeshStandardMaterial({ color: 0xbcbcbc, roughness: 0.5, metalness: 0.1, vertexColors: geometry.hasAttribute('color') });
       return { object: new THREE.Mesh(geometry, material), animations: [] };
     }
+    case 'ply': {
+      const geometry = await new PLYLoader(manager).loadAsync(url, onProgress);
+      if (geometry.index) return { object: meshOf(geometry), animations: [] };
+      // No faces: a point cloud. Points are sized in world units, finer the denser the cloud.
+      geometry.computeBoundingSphere();
+      const r = geometry.boundingSphere?.radius || 1;
+      const size = r * THREE.MathUtils.clamp(2 / Math.sqrt(geometry.attributes.position.count), 0.002, 0.05);
+      const vertexColors = geometry.hasAttribute('color');
+      return { object: new THREE.Points(geometry, new THREE.PointsMaterial({ size, color: vertexColors ? 0xffffff : 0xbcbcbc, vertexColors })), animations: [] };
+    }
+    case 'json': {
+      // three.js JSON model: Object/Scene format, or a single BufferGeometry.
+      const json = JSON.parse((await new THREE.FileLoader(manager).loadAsync(url, onProgress)) as string);
+      if (json?.metadata?.type === 'BufferGeometry') return { object: meshOf(new THREE.BufferGeometryLoader(manager).parse(json)), animations: [] };
+      const object = await new THREE.ObjectLoader(manager).setResourcePath(modelDir).parseAsync(json);
+      // The three.js editor stores clips on the object that owns them, not always on the root.
+      const animations = new Set<THREE.AnimationClip>();
+      object.traverse((o) => o.animations.forEach((c) => animations.add(c)));
+      return { object, animations: [...animations] };
+    }
     default:
-      throw new Error(`Unsupported file type ".${ext}". Supported: .glb, .gltf, .obj, .stl`);
+      throw new Error(`Unsupported file type ".${ext}". Supported: .glb, .gltf, .obj, .stl, .ply, three.js .json`);
   }
 }
 
@@ -189,6 +210,13 @@ function toStandard(m: THREE.Material): THREE.Material {
     flatShading: m.flatShading,
     roughness: 0.6,
   });
+}
+
+// A bare geometry (PLY, three.js BufferGeometry) as a grey mesh, or white so its vertex colours show unchanged.
+function meshOf(geometry: THREE.BufferGeometry): THREE.Mesh {
+  if (!geometry.hasAttribute('normal')) geometry.computeVertexNormals();
+  const vertexColors = geometry.hasAttribute('color');
+  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: vertexColors ? 0xffffff : 0xbcbcbc, roughness: 0.5, metalness: 0.1, vertexColors }));
 }
 
 async function load(reload = false) {
@@ -389,6 +417,11 @@ function countStats(object: THREE.Object3D, animations: number): Stats {
   const textures = new Set<THREE.Texture>();
   object.traverse((o) => {
     const mesh = o as THREE.Mesh;
+    // A point cloud has no triangles: its points count as vertices.
+    if ((o as THREE.Points).isPoints) {
+      vertices += (o as THREE.Points).geometry.attributes.position?.count ?? 0;
+      for (const m of materialsOf(o)) materials.add(m);
+    }
     if (!mesh.isMesh) return;
     const instances = (o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh).count : 1;
     const g = mesh.geometry;
