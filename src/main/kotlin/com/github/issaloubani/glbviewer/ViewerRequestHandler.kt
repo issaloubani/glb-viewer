@@ -39,6 +39,7 @@ private val CONTENT_TYPES = mapOf(
     "ktx2" to "image/ktx2",
     "svg" to "image/svg+xml",
     "obj" to "text/plain",
+    "ply" to "application/octet-stream",
 )
 
 internal fun contentType(path: String) =

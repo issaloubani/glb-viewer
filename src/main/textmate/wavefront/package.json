@@ -1,0 +1,35 @@
+{
+  "name": "wavefront-obj-mtl",
+  "displayName": "Wavefront OBJ and MTL",
+  "description": "Syntax highlighting for Wavefront .obj models and .mtl material libraries (GLB Viewer)",
+  "version": "1.0.0",
+  "license": "MIT",
+  "contributes": {
+    "languages": [
+      {
+        "id": "wavefront-obj",
+        "aliases": ["Wavefront OBJ"],
+        "extensions": [".obj"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "wavefront-mtl",
+        "aliases": ["Wavefront MTL"],
+        "extensions": [".mtl"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "wavefront-obj",
+        "scopeName": "source.wavefront-obj",
+        "path": "./syntaxes/obj.tmLanguage.json"
+      },
+      {
+        "language": "wavefront-mtl",
+        "scopeName": "source.wavefront-mtl",
+        "path": "./syntaxes/mtl.tmLanguage.json"
+      }
+    ]
+  }
+}

@@ -25,7 +25,7 @@ import java.net.URLEncoder
 import javax.swing.JComponent
 
 /** Files whose change makes the viewer reload: the model and what it may reference from its directory. */
-private val RELATED_EXTENSIONS = setOf("bin", "png", "jpg", "jpeg", "webp", "ktx2", "gltf", "glb", "obj", "mtl", "stl")
+private val RELATED_EXTENSIONS = setOf("bin", "png", "jpg", "jpeg", "webp", "ktx2", "gltf", "glb", "obj", "mtl", "stl", "ply")
 private const val RELOAD_DELAY_MS = 300
 
 /** One JCEF browser showing the bundled three.js viewer for [file]. See docs/bridge.md for the contract. */
