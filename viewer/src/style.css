@@ -159,6 +159,61 @@ select:hover {
   fill: var(--heart);
 }
 
+#bg-color {
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+#bg-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+#bg-color::-webkit-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+
+/* Scene settings popover (shares the .menu surface). */
+.popover {
+  display: grid;
+  grid-template-columns: auto minmax(70px, 1fr) 3.2em;
+  align-items: center;
+  gap: 8px 10px;
+  width: 300px;
+  max-width: calc(100vw - 16px);
+  padding: 10px 12px;
+}
+
+.popover label {
+  white-space: nowrap;
+}
+
+.popover input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.popover output {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.popover [type='checkbox'] {
+  justify-self: start;
+}
+
+#scene-reset {
+  grid-column: 1 / -1;
+  justify-self: end;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+}
+
 /* Viewport */
 #viewport {
   position: relative;
@@ -388,7 +443,7 @@ select:hover {
   opacity: 0.6;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .support span,
   .combo svg {
     display: none;
