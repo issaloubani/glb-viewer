@@ -140,11 +140,7 @@ async function parse(url: string, manager: THREE.LoadingManager, onProgress: (e:
       const loader = new OBJLoader(manager);
       const materials = await loadMtl(text, manager);
       if (materials) loader.setMaterials(materials);
-      const object = loader.parse(text);
-      object.traverse((o) => {
-        if (o instanceof THREE.Mesh) o.material = Array.isArray(o.material) ? o.material.map(toStandard) : toStandard(o.material);
-      });
-      return { object, animations: [] };
+      return { object: standardize(loader.parse(text)), animations: [] };
     }
     case 'stl': {
       const geometry = await new STLLoader(manager).loadAsync(url, onProgress);
@@ -165,7 +161,7 @@ async function parse(url: string, manager: THREE.LoadingManager, onProgress: (e:
       // three.js JSON model: Object/Scene format, or a single BufferGeometry.
       const json = JSON.parse((await new THREE.FileLoader(manager).loadAsync(url, onProgress)) as string);
       if (json?.metadata?.type === 'BufferGeometry') return { object: meshOf(new THREE.BufferGeometryLoader(manager).parse(json)), animations: [] };
-      const object = await new THREE.ObjectLoader(manager).setResourcePath(modelDir).parseAsync(json);
+      const object = standardize(await new THREE.ObjectLoader(manager).setResourcePath(modelDir).parseAsync(json));
       // The three.js editor stores clips on the object that owns them, not always on the root.
       const animations = new Set<THREE.AnimationClip>();
       object.traverse((o) => o.animations.forEach((c) => animations.add(c)));
@@ -192,8 +188,16 @@ async function loadMtl(objText: string, manager: THREE.LoadingManager): Promise<
 }
 
 // OBJ/MTL materials are Phong, which ignores the environment map and renders black under IBL.
+/** Phong and Lambert ignore the environment light, so under the Studio preset they would render nearly black. */
+function standardize(object: THREE.Object3D): THREE.Object3D {
+  object.traverse((o) => {
+    if (o instanceof THREE.Mesh) o.material = Array.isArray(o.material) ? o.material.map(toStandard) : toStandard(o.material);
+  });
+  return object;
+}
+
 function toStandard(m: THREE.Material): THREE.Material {
-  if (!(m instanceof THREE.MeshPhongMaterial)) return m;
+  if (!(m instanceof THREE.MeshPhongMaterial || m instanceof THREE.MeshLambertMaterial)) return m;
   m.dispose();
   return new THREE.MeshStandardMaterial({
     name: m.name,
