@@ -10,17 +10,29 @@ All requests go to the fake origin `https://glbviewer.local`, and a CEF request 
 | `https://glbviewer.local/viewer/<path>` | Plugin classpath `/viewer/<path>` (the built `viewer/dist/` folder) |
 | `https://glbviewer.local/model/<relative path>` | The opened model's parent directory. Paths that escape that directory are rejected with 404. The query string is ignored (used as a cache buster). |
 
-Content types the handler must set: `.html` text/html, `.js` text/javascript, `.css` text/css, `.wasm` application/wasm, `.json`/`.gltf` application/json, `.glb` model/gltf-binary, `.bin` application/octet-stream, `.png` image/png, `.jpg`/`.jpeg` image/jpeg, `.webp` image/webp, `.ktx2` image/ktx2, `.svg` image/svg+xml, `.obj` text/plain, `.stl` application/octet-stream. Anything else: application/octet-stream.
+Content types the handler must set: `.html` text/html, `.js` text/javascript, `.css` text/css, `.wasm` application/wasm, `.json`/`.gltf` application/json, `.glb` model/gltf-binary, `.bin` application/octet-stream, `.png` image/png, `.jpg`/`.jpeg` image/jpeg, `.webp` image/webp, `.ktx2` image/ktx2, `.svg` image/svg+xml, `.obj` text/plain, `.stl` application/octet-stream, `.ply` application/octet-stream. Anything else: application/octet-stream.
 
 ## Page load
 
 The plugin loads:
 
 ```
-https://glbviewer.local/viewer/index.html?model=<urlencoded file name>&ext=<glb|gltf|obj|stl>&bg=<hex without #>&fg=<hex without #>&dark=<0|1>
+https://glbviewer.local/viewer/index.html?model=<urlencoded file name>&ext=<glb|gltf|obj|stl|ply|json>&bg=<hex without #>&fg=<hex without #>&dark=<0|1>
 ```
 
 The viewer loads the model from `https://glbviewer.local/model/<file name>`. Relative URIs inside a `.gltf` (buffers, textures) resolve against that URL, so they hit the same handler.
+
+`ext` values:
+
+| `ext` | Format | Viewer |
+|---|---|---|
+| `glb`, `gltf` | glTF 2.0 | `GLTFLoader` |
+| `obj` | Wavefront OBJ, plus the first `mtllib` it names | `OBJLoader`, `MTLLoader` |
+| `stl` | STL, ASCII or binary | `STLLoader` |
+| `ply` | PLY, ASCII or binary | `PLYLoader`. With faces: a mesh. Without faces: a point cloud whose points count as vertices in `stats`. |
+| `json` | three.js JSON model | The viewer reads `metadata.type`: `BufferGeometry` goes to `BufferGeometryLoader` (shown as a mesh), anything else to `ObjectLoader`. Image URLs resolve against the model's directory. |
+
+The plugin sends `ext=json` only for a `.json` file whose first 8 KB contain a top-level `metadata` object with `type` `Object` or `BufferGeometry`. Other `.json` files keep the IDE's JSON editor.
 
 Decoder files live inside the viewer bundle: `/viewer/draco/` (Draco), `/viewer/basis/` (KTX2/Basis transcoder). Meshopt decoder is bundled in JS.
 

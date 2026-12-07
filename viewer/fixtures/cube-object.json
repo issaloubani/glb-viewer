@@ -1,0 +1,87 @@
+{
+	"metadata": {
+		"version": 4.6,
+		"type": "Object",
+		"generator": "make-fixtures.mjs"
+	},
+	"geometries": [
+		{
+			"uuid": "cube-geometry",
+			"type": "BufferGeometry",
+			"data": {
+				"attributes": {
+					"position": {
+						"itemSize": 3,
+						"type": "Float32Array",
+						"array": [0.5,-0.5,0.5,0.5,-0.5,-0.5,0.5,0.5,-0.5,0.5,0.5,0.5,-0.5,-0.5,-0.5,-0.5,-0.5,0.5,-0.5,0.5,0.5,-0.5,0.5,-0.5,-0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,-0.5,-0.5,0.5,-0.5,-0.5,-0.5,-0.5,0.5,-0.5,-0.5,0.5,-0.5,0.5,-0.5,-0.5,0.5,-0.5,-0.5,0.5,0.5,-0.5,0.5,0.5,0.5,0.5,-0.5,0.5,0.5,0.5,-0.5,-0.5,-0.5,-0.5,-0.5,-0.5,0.5,-0.5,0.5,0.5,-0.5],
+						"normalized": false
+					},
+					"normal": {
+						"itemSize": 3,
+						"type": "Float32Array",
+						"array": [1,0,0,1,0,0,1,0,0,1,0,0,-1,0,0,-1,0,0,-1,0,0,-1,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,-1,0,0,-1,0,0,-1,0,0,-1,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,-1,0,0,-1,0,0,-1,0,0,-1],
+						"normalized": false
+					},
+					"uv": {
+						"itemSize": 2,
+						"type": "Float32Array",
+						"array": [0,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1],
+						"normalized": false
+					}
+				},
+				"index": {
+					"type": "Uint16Array",
+					"array": [0,1,2,0,2,3,4,5,6,4,6,7,8,9,10,8,10,11,12,13,14,12,14,15,16,17,18,16,18,19,20,21,22,20,22,23]
+				}
+			}
+		}],
+	"materials": [
+		{
+			"uuid": "checker",
+			"type": "MeshStandardMaterial",
+			"name": "Checker",
+			"color": 16751181,
+			"roughness": 0.45,
+			"metalness": 0.2,
+			"map": "checker-texture"
+		}],
+	"textures": [
+		{
+			"uuid": "checker-texture",
+			"image": "checker-image",
+			"colorSpace": "srgb"
+		}],
+	"images": [
+		{
+			"uuid": "checker-image",
+			"url": "cube.png"
+		}],
+	"animations": [
+		{
+			"uuid": "spin",
+			"name": "Spin",
+			"duration": 3,
+			"tracks": [
+				{
+					"name": "Cube.quaternion",
+					"type": "quaternion",
+					"times": [0,1,2,3],
+					"values": [0,0,0,1,0,0.8660254037844386,0,0.5000000000000001,0,0.8660254037844387,0,-0.4999999999999998,0,1.2246467991473532e-16,0,-1]
+				}]
+		}],
+	"object": {
+		"uuid": "scene",
+		"type": "Scene",
+		"name": "Scene",
+		"animations": [
+			"spin"],
+		"children": [
+			{
+				"uuid": "cube",
+				"type": "Mesh",
+				"name": "Cube",
+				"geometry": "cube-geometry",
+				"material": "checker"
+			}]
+	}
+}

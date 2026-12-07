@@ -1,6 +1,13 @@
 # Test models
 
-`cube.*` come from `npm run fixtures` (`scripts/make-fixtures.mjs`).
+`cube.*`, `cube-object.json`, `cube-geometry.json` and `sphere-points.ply` come from `npm run fixtures` (`scripts/make-fixtures.mjs`):
+
+| File | Tests |
+|---|---|
+| `cube.ply` | Binary PLY mesh: quads, one vertex colour per face, no normals (the viewer computes them) |
+| `sphere-points.ply` | ASCII PLY without faces: a coloured point cloud |
+| `cube-object.json` | three.js JSON Object/Scene format (`ObjectLoader`): external texture `cube.png`, `Spin` clip on the scene |
+| `cube-geometry.json` | three.js JSON BufferGeometry format (`BufferGeometryLoader`): vertex colours, no normals |
 
 The compressed variants were made once from `cube.glb` with tools that are not project dependencies:
 

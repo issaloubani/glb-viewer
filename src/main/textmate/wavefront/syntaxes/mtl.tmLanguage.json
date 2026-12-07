@@ -1,0 +1,30 @@
+{
+  "name": "Wavefront MTL",
+  "scopeName": "source.wavefront-mtl",
+  "patterns": [
+    { "include": "#comment" },
+    {
+      "match": "^\\s*(newmtl)\\b([^#]*)",
+      "captures": {
+        "1": { "name": "keyword.other.mtl" },
+        "2": { "name": "entity.name.type.material.mtl" }
+      }
+    },
+    {
+      "match": "^\\s*(?i:(Ka|Kd|Ks|Ke|Tf|Ns|Ni|Tr|d|illum|sharpness|Pr|Pm|Ps|Pc|Pcr|aniso|anisor|map_\\w+|bump|disp|decal|refl|norm))\\b",
+      "name": "keyword.other.mtl"
+    },
+    { "match": "(?<=\\s)-[A-Za-z_]\\w*", "name": "variable.parameter.option.mtl" },
+    { "match": "\\b(on|off|spectral|xyz)\\b", "name": "constant.language.mtl" },
+    {
+      "match": "(?<![\\w.])[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?(?![\\w.])",
+      "name": "constant.numeric.mtl"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "match": "#.*$",
+      "name": "comment.line.number-sign.mtl"
+    }
+  }
+}
