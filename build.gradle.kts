@@ -16,6 +16,7 @@ dependencies {
     // IntelliJ Platform Gradle Plugin Dependencies Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
     intellijPlatform {
         intellijIdeaCommunity("2024.2.6")
+        bundledPlugin("org.jetbrains.plugins.textmate") // optional at runtime, see glbviewer-textmate.xml
         testFramework(TestFrameworkType.Platform)
     }
 }
@@ -76,6 +77,13 @@ tasks {
     processResources {
         from(buildViewer) {
             into("viewer")
+        }
+    }
+
+    // TextMate reads bundles from disk, so the OBJ/MTL bundle ships as a folder in the plugin, next to lib/.
+    prepareSandbox {
+        from(layout.projectDirectory.dir("src/main/textmate")) {
+            into(pluginName.map { "$it/textmate" })
         }
     }
 }
