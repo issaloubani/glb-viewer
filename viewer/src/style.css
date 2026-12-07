@@ -343,6 +343,29 @@ select:hover {
   }
 }
 
+/* Inspect overlays */
+.inspect-info,
+.measure-label {
+  position: absolute;
+  z-index: 1;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.inspect-info {
+  top: 8px;
+  left: 8px;
+}
+
+.measure-label {
+  transform: translate(-50%, calc(-100% - 6px));
+}
+
 /* Animation bar */
 .anim {
   display: flex;

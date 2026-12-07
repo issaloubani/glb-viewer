@@ -11,6 +11,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { sceneControls } from './scene-controls';
 import { bridgeReady, send, type Theme } from './bridge';
+import { initInspect } from './inspect';
 
 const SUPPORT_URL = 'https://github.com/issaloubani/glb-viewer#support-the-project';
 const VIEW_DIR = new THREE.Vector3(0.55, 0.4, 1).normalize();
@@ -100,12 +101,8 @@ function toggle(id: string, apply: (on: boolean) => void) {
   });
 }
 
-let wireframe = false;
 toggle('rotate', (on) => (controls.autoRotate = on));
-toggle('wireframe', (on) => {
-  wireframe = on;
-  applyWireframe();
-});
+const inspect = initInspect({ scene, camera, canvas: renderer.domElement, ext, invalidate, toggle });
 toggle('ground', (on) => (stage.visible = on));
 $('frame').addEventListener('click', frame);
 addEventListener('keydown', (e) => {
@@ -220,7 +217,7 @@ async function load(reload = false) {
       if ((o as THREE.Mesh).isMesh) o.castShadow = true;
     });
     scene.add(object);
-    applyWireframe();
+    inspect.setModel(object);
     measure(object);
     if (first) frame(); // reload keeps the camera where the user left it
     setAnimations(object, animations);
@@ -273,12 +270,6 @@ function dispose(object: THREE.Object3D) {
       for (const t of texturesOf(m)) t.dispose();
       m.dispose();
     }
-  });
-}
-
-function applyWireframe() {
-  model?.traverse((o) => {
-    for (const m of materialsOf(o)) if ('wireframe' in m) m.wireframe = wireframe;
   });
 }
 
