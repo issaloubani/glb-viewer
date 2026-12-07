@@ -468,8 +468,14 @@ select:hover {
 
 @media (max-width: 640px) {
   .support span,
-  .combo svg {
+  .combo svg,
+  .toolbar .sep {
     display: none;
+  }
+
+  /* Keeps the toolbar on one row at 600 px, the width of half a split editor. */
+  .toolbar select {
+    max-width: 74px;
   }
 }
 
