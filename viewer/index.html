@@ -43,8 +43,10 @@
           <option value="theme">Theme</option>
           <option value="neutral">Neutral grey</option>
           <option value="transparent">Transparent</option>
+          <option value="custom">Custom…</option>
         </select>
       </label>
+      <input id="bg-color" type="color" value="#808080" title="Background colour" aria-label="Background colour" hidden />
       <label class="combo" title="Tone mapping">
         <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path class="fill" d="M8 2.5a5.5 5.5 0 0 1 0 11z" /></svg>
         <select id="tone" aria-label="Tone mapping">
@@ -53,6 +55,20 @@
           <option value="neutral">Neutral</option>
         </select>
       </label>
+      <button id="scene" title="Scene settings" aria-label="Scene settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="scene-panel">
+        <svg viewBox="0 0 16 16"><path d="M2.5 4.5h3M8.5 4.5h5M2.5 11.5h7M12.5 11.5h1" /><circle cx="7" cy="4.5" r="1.5" /><circle cx="11" cy="11.5" r="1.5" /></svg>
+      </button>
+      <div id="scene-panel" class="menu popover" role="dialog" aria-label="Scene settings" hidden>
+        <label for="env-intensity">Environment intensity</label>
+        <input id="env-intensity" type="range" min="0" max="3" step="0.01" value="1" />
+        <output for="env-intensity" id="env-intensity-value"></output>
+        <label for="env-rotation">Environment rotation</label>
+        <input id="env-rotation" type="range" min="-180" max="180" step="1" value="0" />
+        <output for="env-rotation" id="env-rotation-value"></output>
+        <label for="shadow">Ground shadow</label>
+        <input id="shadow" type="checkbox" checked />
+        <button id="scene-reset" title="Reset view and scene settings (R)">Reset all</button>
+      </div>
       <span class="spacer"></span>
       <button id="screenshot" title="Screenshot (PNG)" aria-label="Screenshot">
         <svg viewBox="0 0 16 16"><path d="M2.5 5.5a1 1 0 0 1 1-1h1.8l1.1-1.7h3.2l1.1 1.7h1.8a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z" /><circle cx="8" cy="8.6" r="2.3" /></svg>
@@ -85,6 +101,9 @@
       <button id="play" title="Play / pause" aria-label="Pause" class="playing">
         <svg class="i-play" viewBox="0 0 16 16"><path class="fill" d="M5.5 3.6v8.8L12.3 8z" /></svg>
         <svg class="i-pause" viewBox="0 0 16 16"><path class="fill" d="M4.8 3.5h2.2v9H4.8zM9 3.5h2.2v9H9z" /></svg>
+      </button>
+      <button id="stop" title="Stop" aria-label="Stop">
+        <svg viewBox="0 0 16 16"><path class="fill" d="M4.5 4.5h7v7h-7z" /></svg>
       </button>
       <input id="scrub" type="range" min="0" max="1" step="any" value="0" aria-label="Animation time" />
       <span id="time" class="time">0.00 / 0.00 s</span>
