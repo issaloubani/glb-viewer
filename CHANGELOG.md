@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
 ### Added
 
 - Model Explorer tool window: the structure of a glTF or GLB model (scenes, nodes, meshes, materials, textures, accessors, animations). Select an item to highlight it in the 3D view, double-click to jump to it in the glTF JSON
@@ -61,6 +63,7 @@ Version 1.0.0 is a rewrite. Pro features will arrive in a later version. Everyth
 
 - Initial scaffold created from [IntelliJ Platform Plugin Template](https://github.com/JetBrains/intellij-platform-plugin-template)
 
-[Unreleased]: https://github.com/issaloubani/glb-viewer/compare/1.0.0...HEAD
-[1.0.0]: https://github.com/issaloubani/glb-viewer/commits/1.0.0
-[0.0.2]: https://github.com/issaloubani/glb-viewer/commits/v0.0.2
+[Unreleased]: https://github.com/issaloubani/glb-viewer/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/issaloubani/glb-viewer/compare/1.0.0...1.1.0
+[1.0.0]: https://github.com/issaloubani/glb-viewer/compare/0.0.2...1.0.0
+[0.0.2]: https://github.com/issaloubani/glb-viewer/commits/0.0.2
