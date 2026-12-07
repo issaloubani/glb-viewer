@@ -33,11 +33,12 @@ The viewer defines `window.glbViewer` before any model loads:
 | `window.glbViewer.bridgeReady()` | The plugin has injected `window.__glbBridge`. The viewer flushes queued messages. |
 | `window.glbViewer.reload()` | Reload the model (file changed on disk). Keep the camera position and target. Add `?v=<timestamp>` to the model URL. |
 | `window.glbViewer.setTheme({ bg: "#rrggbb", fg: "#rrggbb", dark: true })` | IDE theme changed, or the page finished loading. Update UI colors and, when background mode is "theme", the scene background. |
+| `window.glbViewer.highlight({ kind: "material" \| "mesh" \| "node", index: n })` or `window.glbViewer.highlight(null)` | Tint the meshes of glTF `materials[n]`, `meshes[n]` or `nodes[n]` (with the node's children) in the 3D view; `null` clears. Sent by the Model Explorer tool window (tree selection) and by the .gltf text editor (caret inside one of those objects). Indices are glTF JSON indices, matched through GLTFLoader's `parser.associations`. The model's materials are not changed. The highlight stays across `reload()`. Anything other than a known kind with an integer index >= 0 clears. Other formats ignore it. |
 
 ## JS -> Kotlin
 
 The plugin injects `window.__glbBridge(jsonString)` (a `JBCefJSQuery`) when the page finishes loading, then calls `window.glbViewer.bridgeReady()` and `setTheme`.
-While the editor tab is hidden, `reload()` and `setTheme` wait and run when the tab is shown again.
+While the editor tab is hidden, `reload()`, `setTheme` and `highlight` wait and run when the tab is shown again; only the latest `highlight` runs.
 The viewer queues messages until then. Every message is `JSON.stringify` of one object with a `type` field:
 
 | Message | Plugin action |

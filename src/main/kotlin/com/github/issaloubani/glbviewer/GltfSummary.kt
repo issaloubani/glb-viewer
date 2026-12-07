@@ -1,7 +1,10 @@
 package com.github.issaloubani.glbviewer
 
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
+import com.intellij.openapi.util.text.StringUtil
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -41,6 +44,12 @@ internal fun readGltfCounts(input: InputStream, binary: Boolean): Map<String, In
     return counts
 }
 
+/** The glTF JSON of a .glb ([binary]) or .gltf stream. A GLB JSON chunk over [MAX_GLTF_SCAN_BYTES] is refused. */
+internal fun readGltfJson(input: InputStream, binary: Boolean): JsonObject {
+    val json = if (binary) glbJsonChunk(input, MAX_GLTF_SCAN_BYTES) else input
+    return JsonParser.parseReader(json.reader()).asJsonObject
+}
+
 /** URIs of the top-level `buffers` of a .gltf stream. Stops reading once the buffers array is done. */
 internal fun readBufferUris(input: InputStream): List<String> {
     val uris = mutableListOf<String>()
@@ -70,12 +79,13 @@ internal fun readBufferUris(input: InputStream): List<String> {
 }
 
 /** The JSON chunk of a GLB container: 12-byte header, then chunk length and type, then the chunk. */
-private fun glbJsonChunk(input: InputStream): InputStream {
+private fun glbJsonChunk(input: InputStream, maxLength: Long = Long.MAX_VALUE): InputStream {
     val header = ByteBuffer.wrap(input.readNBytes(20)).order(ByteOrder.LITTLE_ENDIAN)
     if (header.limit() < 20 || header.getInt(0) != GLB_MAGIC || header.getInt(16) != GLB_JSON_CHUNK) {
         throw IOException("Not a GLB file")
     }
     val length = header.getInt(12)
     if (length < 0) throw IOException("Invalid GLB JSON chunk length")
+    if (length > maxLength) throw IOException("GLB JSON chunk is larger than ${StringUtil.formatFileSize(maxLength)}")
     return ByteArrayInputStream(input.readNBytes(length))
 }
