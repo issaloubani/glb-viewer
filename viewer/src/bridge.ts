@@ -2,11 +2,12 @@
 // window.__glbBridge and calls window.glbViewer.bridgeReady().
 
 export type Theme = { bg?: string; fg?: string; dark?: boolean };
+export type HighlightTarget = { kind: 'material' | 'mesh' | 'node'; index: number } | null;
 
 declare global {
   interface Window {
     __glbBridge?: (json: string) => void;
-    glbViewer: { bridgeReady(): void; reload(): void; setTheme(theme: Theme): void };
+    glbViewer: { bridgeReady(): void; reload(): void; setTheme(theme: Theme): void; highlight(target: HighlightTarget): void };
   }
 }
 

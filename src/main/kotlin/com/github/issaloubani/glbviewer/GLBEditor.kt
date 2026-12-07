@@ -2,6 +2,7 @@ package com.github.issaloubani.glbviewer
 
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorState
+import com.intellij.openapi.fileEditor.TextEditorWithPreview
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.UserDataHolderBase
@@ -13,10 +14,11 @@ import javax.swing.JComponent
 import javax.swing.JPanel
 
 /** Shows [model] in the tab of [file]; they differ when a glTF buffer (.bin) shows the .gltf that uses it. */
-class GLBEditor(project: Project, private val file: VirtualFile, model: VirtualFile = file) : UserDataHolderBase(), FileEditor {
-    private val viewer: JComponent =
-        if (JBCefApp.isSupported()) ViewerPanel(project, model).also { Disposer.register(this, it) }.component
-        else fallbackPanel(model)
+class GLBEditor(project: Project, private val file: VirtualFile, internal val model: VirtualFile = file) : UserDataHolderBase(), FileEditor {
+    /** Null without JCEF. */
+    internal val panel: ViewerPanel? =
+        if (JBCefApp.isSupported()) ViewerPanel(project, model).also { Disposer.register(this, it) } else null
+    private val viewer: JComponent = panel?.component ?: fallbackPanel(model)
 
     // The banner is built here: in 2024.2 EditorNotificationProvider only refreshes on file open for text editors.
     private val component: JComponent =
@@ -28,6 +30,7 @@ class GLBEditor(project: Project, private val file: VirtualFile, model: VirtualF
 
     init {
         countViewerOpen(project)
+        if (file.modelExtension == "gltf") panel?.let { installCaretHighlight(project, file, this, it) }
     }
 
     override fun getComponent() = component
@@ -41,3 +44,7 @@ class GLBEditor(project: Project, private val file: VirtualFile, model: VirtualF
     override fun removePropertyChangeListener(listener: PropertyChangeListener) {}
     override fun dispose() {}
 }
+
+/** The 3D view of a [GLBEditor], or of a split editor whose preview is one (the .gltf editor). */
+internal val FileEditor.viewerPanel: ViewerPanel?
+    get() = ((this as? TextEditorWithPreview)?.previewEditor ?: this).let { (it as? GLBEditor)?.panel }
