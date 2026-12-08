@@ -99,7 +99,19 @@ RobotExpressive by Tomás Laulhé, modified by Don McCurdy, from the [three.js e
 
 GLB Viewer is free. Donations pay for the time it takes to keep it maintained and working with new IDE versions.
 
-Donation link coming soon.
+**USDT on the TRON (TRC-20) network.** Send only USDT, and only on TRC-20: other coins or networks sent to this address are lost.
+
+```
+TQ3Z1AzpbJ7Rab4r919EwDSPdEbxmjuUwc
+```
+
+<img src="docs/media/usdt-trc20-qr.png" alt="QR code of the USDT TRC-20 donation address" width="220">
+
+**Whish Money.** If you use [Whish Money](https://www.whish.money), scan this code in the Whish app to send a donation:
+
+<img src="docs/media/whish-qr.png" alt="Whish Money QR code for donations to GLB Viewer" width="220">
+
+More ways to donate are coming soon.
 
 Bug reports and feature requests are welcome in [GitHub issues](https://github.com/issaloubani/glb-viewer/issues).
 
