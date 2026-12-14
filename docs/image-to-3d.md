@@ -16,7 +16,7 @@ All five are required. The plugin verifies size and SHA-256 after download and a
 | `decoder.onnx` | 173796 | `6ff43581f1d2b46aa61764c2729a8d33985b51cb6c8088cf36ffee3fd70355eb` | `https://huggingface.co/cgb/triposr-onnx-webgpu/resolve/6f63d20348a169e9a2f04bdd8c520816dd3200e0/decoder.onnx` |
 | `isnet-general-use.onnx` | 178648008 | `60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a` | `https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx` |
 
-Total: 691 MB.
+Total: 692 MB.
 
 **Cache:** `PathManager.getSystemDir()/glb-viewer/ai/v1/`. Downloaded once; reused by every project and IDE restart. Deletable from the IDE.
 
