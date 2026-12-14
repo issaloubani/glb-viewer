@@ -36,8 +36,27 @@
         <fileTypeDetector implementation="com.github.issaloubani.glbviewer.PLYDetector"/>
         <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GLBEditorProvider"/>
         <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GltfEditorProvider"/>
+        <fileEditorProvider implementation="com.github.issaloubani.glbviewer.GenerateEditorProvider"/>
         <notificationGroup id="GLB Viewer" displayType="BALLOON"/>
         <toolWindow id="Model Explorer" anchor="right" icon="/icons/glbFile.svg"
                     factoryClass="com.github.issaloubani.glbviewer.ModelExplorerFactory"/>
     </extensions>
+
+    <!-- Image to 3D (docs/image-to-3d.md). Without JCEF the generate tab shows a message instead of the page. -->
+    <actions>
+        <action id="GLBViewer.GenerateModel" class="com.github.issaloubani.glbviewer.GenerateModelAction"
+                text="Generate 3D Model (Beta)…" description="Generate a .glb model from this image on this computer">
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <add-to-group group-id="EditorTabPopupMenu" anchor="last"/>
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <action id="GLBViewer.ImportAiPack" class="com.github.issaloubani.glbviewer.ImportAiPackAction"
+                text="GLB Viewer: Import AI Model Pack…" description="Install the Image to 3D model files from a pack zip">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <action id="GLBViewer.DeleteAiModels" class="com.github.issaloubani.glbviewer.DeleteAiModelsAction"
+                text="GLB Viewer: Delete AI Model Files" description="Delete the downloaded Image to 3D model files">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>
