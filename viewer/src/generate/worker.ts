@@ -4,9 +4,9 @@ import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { InferenceSession } from 'onnxruntime-web/webgpu';
-import { activeCells, alphaBBox, CH, features, fitRect, gridPoints, hasTransparency, INPUT, isnetInput, normalize, refine, relayout, THRESHOLD, toNCHW } from './helpers';
+import { activeCells, alphaBBox, atlasLayout, cellCorners, cellWeights, CH, isSecond, features, fitRect, gridPoints, hasTransparency, INPUT, isnetInput, normalize, refine, relayout, THRESHOLD, toNCHW } from './helpers';
 
-export type RunRequest = { imageUrl: string; removeBackground: boolean; resolution: number };
+export type RunRequest = { imageUrl: string; removeBackground: boolean; resolution: number; bakeTexture: boolean };
 export type WorkerMessage =
   | { type: 'progress'; text: string }
   | { type: 'ep'; ep: 'webgpu' | 'wasm'; reason?: string }
@@ -151,7 +151,71 @@ async function evaluate(T: Float32Array, S: number, indices: Uint32Array, field:
   }
 }
 
-async function run({ imageUrl, removeBackground: rmbg, resolution: S }: RunRequest) {
+/** Vertex colours: one colour per vertex, interpolated across each triangle. Small file, soft colours. */
+async function vertexColors(T: Float32Array, geo: THREE.BufferGeometry) {
+  const positions = geo.attributes.position.array as Float32Array, count = geo.attributes.position.count;
+  const colors = new Float32Array(count * 3), c = new THREE.Color();
+  for (let start = 0; start < count; start += CHUNK) {
+    const n = Math.min(CHUNK, count - start);
+    const color = await decode(T, positions.subarray(start * 3, (start + n) * 3), n, 'color');
+    for (let k = 0; k < n; k++) {
+      c.setRGB(color[k * 3], color[k * 3 + 1], color[k * 3 + 2], THREE.SRGBColorSpace); // stored linear (glTF COLOR_0)
+      colors.set([c.r, c.g, c.b], (start + k) * 3);
+    }
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+}
+
+/**
+ * Texture bake: every texel of a per-triangle atlas gets the model's colour at its 3D point, so each triangle carries
+ * dozens of colour samples instead of three. Returns a non-indexed geometry (each triangle needs its own UVs).
+ */
+async function bakeTexture(T: Float32Array, indexed: THREE.BufferGeometry) {
+  const index = indexed.index!.array, pos = indexed.attributes.position.array as Float32Array, tris = index.length / 3;
+  const atlas = atlasLayout(tris), { size, n, cell } = atlas;
+  const rgba = new Uint8Array(size * size * 4).fill(128);
+  for (let i = 3; i < rgba.length; i += 4) rgba[i] = 255;
+  const pts = new Float32Array(CHUNK * 3), texel = new Uint32Array(CHUNK);
+  let k = 0, done = 0;
+  const flush = async () => {
+    const color = await decode(T, pts, k, 'color'); // sRGB 0..1, written as-is into an sRGB texture
+    for (let i = 0; i < k; i++) for (let j = 0; j < 3; j++) rgba[texel[i] * 4 + j] = Math.round(color[i * 3 + j] * 255);
+    done += k;
+    k = 0;
+    progress(`Baking texture ${size}²: ${Math.round((100 * done) / (tris * cell * cell * 0.5))}%`);
+  };
+  for (let t = 0; t < tris; t++) {
+    const second = (t & 1) === 1, c = t >> 1, x0 = (c % n) * cell, y0 = Math.floor(c / n) * cell;
+    const a = index[t * 3] * 3, b = index[t * 3 + 1] * 3, d = index[t * 3 + 2] * 3;
+    for (let y = 0; y < cell; y++)
+      for (let x = 0; x < cell; x++) {
+        if (isSecond(x, y, cell) !== second) continue;
+        const [w0, w1, w2] = cellWeights(x + 0.5, y + 0.5, second, atlas);
+        for (let j = 0; j < 3; j++) pts[k * 3 + j] = w0 * pos[a + j] + w1 * pos[b + j] + w2 * pos[d + j];
+        texel[k++] = (y0 + y) * size + x0 + x;
+        if (k === CHUNK) await flush();
+      }
+  }
+  if (k) await flush();
+
+  const geo = indexed.toNonIndexed();
+  const uv = new Float32Array(tris * 6);
+  for (let t = 0; t < tris; t++) {
+    const c = t >> 1, x0 = (c % n) * cell, y0 = Math.floor(c / n) * cell, corners = cellCorners((t & 1) === 1, atlas);
+    for (let i = 0; i < 3; i++) (uv[t * 6 + i * 2] = (x0 + corners[i * 2]) / size), (uv[t * 6 + i * 2 + 1] = (y0 + corners[i * 2 + 1]) / size);
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  const map = new THREE.DataTexture(rgba, size, size); // flipY false: uv v=0 is the first row, as glTF expects
+  map.colorSpace = THREE.SRGBColorSpace;
+  // No mipmaps: a smaller mip level averages unrelated neighbouring patches (dark speckles from a distance).
+  map.magFilter = map.minFilter = THREE.LinearFilter;
+  map.generateMipmaps = false;
+  map.needsUpdate = true;
+  return { geo, material: new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide }), size };
+}
+
+async function run({ imageUrl, removeBackground: rmbg, resolution: S, bakeTexture: bake }: RunRequest) {
   const timings: [string, number][] = [];
   let t = performance.now();
   const lap = (name: string) => {
@@ -203,25 +267,24 @@ async function run({ imageUrl, removeBackground: rmbg, resolution: S }: RunReque
   geo = mergeVertices(geo);
   lap('Marching cubes');
 
-  progress('Colouring vertices…');
-  const positions = geo.attributes.position.array as Float32Array, count = geo.attributes.position.count;
-  const colors = new Float32Array(count * 3), c = new THREE.Color();
-  for (let start = 0; start < count; start += CHUNK) {
-    const n = Math.min(CHUNK, count - start);
-    const color = await decode(T, positions.subarray(start * 3, (start + n) * 3), n, 'color');
-    for (let k = 0; k < n; k++) {
-      c.setRGB(color[k * 3], color[k * 3 + 1], color[k * 3 + 2], THREE.SRGBColorSpace); // stored linear (glTF COLOR_0)
-      colors.set([c.r, c.g, c.b], (start + k) * 3);
-    }
+  geo.computeVertexNormals(); // on the indexed mesh, so a baked (non-indexed) copy keeps smooth normals
+  const triangles = geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
+  let material: THREE.Material;
+  if (bake) {
+    const baked = await bakeTexture(T, geo);
+    geo = baked.geo;
+    material = baked.material;
+    lap(`Texture bake ${baked.size}²`);
+  } else {
+    progress('Colouring vertices…');
+    material = await vertexColors(T, geo);
+    lap('Vertex colours');
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
-  lap('Vertex colours');
 
-  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(geo, material);
   mesh.rotation.x = -Math.PI / 2; // TripoSR is z-up; glTF is y-up
   const glb = (await new GLTFExporter().parseAsync(mesh, { binary: true })) as ArrayBuffer;
-  post({ type: 'done', glb, triangles: geo.index ? geo.index.count / 3 : count / 3, timings }, [glb]);
+  post({ type: 'done', glb, triangles, timings }, [glb]);
 }
 
 self.onmessage = (e: MessageEvent<RunRequest>) =>

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activeCells, coordinate, fitRect, gridPoints, refine, relayout, sampleInto, THRESHOLD } from './helpers.ts';
+import { activeCells, atlasLayout, cellCorners, cellWeights, coordinate, fitRect, gridPoints, isSecond, refine, relayout, sampleInto, THRESHOLD } from './helpers.ts';
 
 test('grid_sample: bilinear, align_corners=false, zero padding', () => {
   // One 2×2 plane, one channel: row 0 = [1, 2], row 1 = [3, 4].
@@ -58,4 +58,40 @@ test('coarse-to-fine keeps every crossing cell and gives the same inside/outside
   for (const i of todo) field[i] = full[i];
   assert.ok(todo.length < field.length / 2, `evaluated ${todo.length} of ${field.length}`);
   for (let i = 0; i < field.length; i++) assert.equal(field[i] >= THRESHOLD, full[i] >= THRESHOLD, `point ${i}`);
+});
+
+test('atlas: every triangle gets a cell inside the texture, cells grow with fewer triangles', () => {
+  for (const tris of [1, 2, 3, 20_000, 108_480, 200_000]) {
+    const a = atlasLayout(tris);
+    assert.ok(a.n * a.n * 2 >= tris, `${tris}: enough cells`);
+    assert.ok(a.n * a.cell <= a.size, `${tris}: cells fit`);
+    assert.ok(a.cell - 2 * a.gutter - a.gap >= 1);
+  }
+  assert.equal(atlasLayout(108_480).size, 2048);
+  assert.ok(atlasLayout(20_000).size <= 1024);
+});
+
+test('atlas: weights reproduce the corners and stay on the triangle', () => {
+  const a = atlasLayout(100_000);
+  for (const second of [false, true]) {
+    const k = cellCorners(second, a);
+    for (let i = 0; i < 3; i++) {
+      const w = cellWeights(k[i * 2], k[i * 2 + 1], second, a);
+      assert.deepEqual(w.map((x) => Math.round(x * 1e6) / 1e6), [0, 1, 2].map((j) => (j === i ? 1 : 0)));
+    }
+  }
+  for (let y = 0; y < a.cell; y++)
+    for (let x = 0; x < a.cell; x++) {
+      const w = cellWeights(x + 0.5, y + 0.5, isSecond(x, y, a.cell), a);
+      assert.ok(w.every((v) => v >= -1e-9 && v <= 1 + 1e-9));
+      assert.ok(Math.abs(w[0] + w[1] + w[2] - 1) < 1e-9);
+    }
+});
+
+test('atlas: the two triangles of a cell do not overlap', () => {
+  const a = atlasLayout(50_000), A = cellCorners(false, a), B = cellCorners(true, a);
+  const sums = (k: number[]) => [k[0] + k[1], k[2] + k[3], k[4] + k[5]];
+  // A's hypotenuse and B's are 2·gap apart along x + y, and the texel split (isSecond) lies between them.
+  assert.equal(Math.min(...sums(B)) - Math.max(...sums(A)), 2 * a.gap);
+  assert.ok(Math.max(...sums(A)) <= a.cell - a.gap && Math.min(...sums(B)) >= a.cell + a.gap);
 });

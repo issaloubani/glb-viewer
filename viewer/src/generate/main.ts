@@ -97,7 +97,7 @@ $('generate').addEventListener('click', () => {
   setRunning(true);
   started = performance.now();
   worker ??= createWorker();
-  const request: RunRequest = { imageUrl, removeBackground: rmbg.checked, resolution: Number($<HTMLSelectElement>('quality').value) };
+  const request: RunRequest = { imageUrl, removeBackground: rmbg.checked, resolution: Number($<HTMLSelectElement>('quality').value), bakeTexture: $<HTMLInputElement>('bake').checked };
   worker.postMessage(request);
 });
 

@@ -37,6 +37,15 @@
         </div>
         <fieldset id="options">
           <label class="check"><input id="rmbg" type="checkbox" checked /> <span id="rmbg-label">Remove background</span></label>
+          <label class="check"><input id="bake" type="checkbox" /> Bake colours into a texture</label>
+          <p class="muted hint">
+            Off: one colour per vertex, blended across each triangle. Smallest file, soft colours.
+            On: paints the colours into a 1–2K image with many colour samples per triangle. Colours come out sharper,
+            including the model's own colour mistakes. Most visible at Preview quality and on striped or printed objects;
+            at High there's little difference. Costs 2–10 s more and a bigger file, and the image is a patchwork of tiny
+            triangles, so it's hard to repaint by hand. Leave it off if you'll repaint the model, only need the shape
+            (3D printing, collision) or want the smallest file.
+          </p>
           <label class="field">
             Quality
             <select id="quality">

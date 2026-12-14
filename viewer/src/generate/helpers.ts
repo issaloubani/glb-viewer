@@ -176,3 +176,38 @@ export function refine(coarse: Float32Array, C: number, active: Uint8Array, S: n
       }
   return todo.slice(0, n);
 }
+
+/**
+ * Texture atlas for baking: triangles go in pairs into square cells of a size×size texture.
+ * One cell per pair keeps the code trivial (no unwrapping library); the cost is a texture made of tiny patches.
+ */
+export function atlasLayout(triangles: number, minCell = 8, maxSize = 2048, gutter = 1, gap = 2) {
+  const n = Math.ceil(Math.sqrt(Math.ceil(triangles / 2)));
+  let size = 256;
+  while (size < n * minCell && size < maxSize) size *= 2;
+  const cell = Math.floor(size / n);
+  if (cell - 2 * gutter - gap < 1) throw new Error(`Too many triangles (${triangles}) to bake into a ${size}² texture.`);
+  return { size, n, cell, gutter, gap };
+}
+export type Atlas = ReturnType<typeof atlasLayout>;
+
+/**
+ * Cell-local corners of triangle A (even) or B (odd), in pixels. They are right triangles on either side of the
+ * cell diagonal, `gutter` from the cell border and `gap` from the diagonal, so bilinear filtering of a triangle's
+ * texels never reaches its neighbour's (texels between them get the nearest colour of their own triangle).
+ */
+export function cellCorners(second: boolean, { cell: c, gutter: g, gap: h }: Atlas): number[] {
+  return second ? [c - g, c - g, g + h, c - g, c - g, g + h] : [g, g, c - g - h, g, g, c - g - h];
+}
+
+/** Barycentric weights of the cell-local point (x, y) for its triangle, clamped onto the triangle. */
+export function cellWeights(x: number, y: number, second: boolean, { cell: c, gutter: g, gap: h }: Atlas): [number, number, number] {
+  const leg = c - 2 * g - h;
+  let w1 = Math.max(0, (second ? c - g - x : x - g) / leg), w2 = Math.max(0, (second ? c - g - y : y - g) / leg);
+  const s = w1 + w2;
+  if (s > 1) (w1 /= s), (w2 /= s);
+  return [1 - w1 - w2, w1, w2];
+}
+
+/** Which triangle of its cell a texel (cell-local column x, row y) belongs to. */
+export const isSecond = (x: number, y: number, cell: number) => x + y + 1 >= cell;

@@ -142,3 +142,9 @@ a {
   color: var(--muted);
   font-size: 11px;
 }
+
+.hint {
+  margin: -4px 0 4px 22px;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
