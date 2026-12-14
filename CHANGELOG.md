@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Image to 3D (Beta): right-click a PNG, JPG or WebP image and choose *Generate 3D Model (Beta)* to create a `.glb` next to it. Runs locally on your GPU (WebGPU, CPU fallback); the image is never uploaded
+- AI model files (691 MB) are downloaded once after you agree and cached locally, or imported from a single pack file (*Tools → GLB Viewer: Import AI Model Pack…*). *Tools → GLB Viewer: Delete AI Model Files* removes them
+
 ## [1.1.0] - 2026-12-07
 
 ### Added

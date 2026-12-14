@@ -9,7 +9,7 @@
 <!-- Plugin description -->
 Open glTF, GLB, OBJ, STL, PLY and three.js JSON 3D models in an editor tab of your JetBrains IDE.
 
-GLB Viewer renders models with physically based materials, plays their animations and reloads them when the files change on disk. The viewer ships inside the plugin: it needs no network access, no local server and no IDE restart.
+GLB Viewer renders models with physically based materials, plays their animations and reloads them when the files change on disk. The viewer ships inside the plugin: viewing needs no network access, no local server and no IDE restart.
 
 **Formats**
 
@@ -47,6 +47,13 @@ GLB Viewer renders models with physically based materials, plays their animation
 **Screenshots**
 
 - Save the view as a PNG file or copy it to the clipboard
+
+**Image to 3D (Beta)**
+
+- Right-click a PNG, JPG or WebP image and choose *Generate 3D Model (Beta)*: a `.glb` is created next to the image
+- Runs on your own GPU (WebGPU, with a slower CPU fallback). The image never leaves your computer
+- Needs AI model files (691 MB). They are downloaded once, after you agree, stored locally and reused: no re-download. You can also download them as one pack file and import it with *Tools → GLB Viewer: Import AI Model Pack…*
+- Works best with one object on a plain background. Cloud HD generation is coming soon
 
 Works in IntelliJ-based IDEs 2024.2 and newer that run with JCEF, which the default IDE runtime includes.
 
