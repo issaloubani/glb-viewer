@@ -68,10 +68,10 @@ internal fun resolveInside(dir: Path, relative: String): Path? = try {
 }
 
 /**
- * Serves the viewer from the plugin classpath and the model's directory under [ORIGIN] (docs/bridge.md).
- * Other network requests are cancelled: the viewer works offline only.
+ * Serves the viewer from the plugin classpath, the model's directory and the AI cache under [ORIGIN]
+ * (docs/bridge.md, docs/image-to-3d.md). Other network requests are cancelled: the viewer works offline only.
  */
-internal class ViewerRequestHandler(private val model: VirtualFile) : CefRequestHandlerAdapter() {
+internal class ViewerRequestHandler(private val model: VirtualFile, private val ai: AiModels = AiModels.default()) : CefRequestHandlerAdapter() {
     private val modelDir: Path? = model.parent?.let { it.fileSystem.getNioPath(it) }
 
     private val serving = object : CefResourceRequestHandlerAdapter() {
@@ -107,6 +107,10 @@ internal class ViewerRequestHandler(private val model: VirtualFile) : CefRequest
             val stream = ViewerRequestHandler::class.java.getResourceAsStream(path) ?: return null
             return Resource(stream, contentType(path), -1)
         }
+        if (path.startsWith("/ai/")) {
+            val target = ai.servedFile(path.removePrefix("/ai/")) ?: return null
+            return Resource(Files.newInputStream(target), contentType(path), Files.size(target))
+        }
         val relative = path.removePrefix("/model/").takeIf { it != path } ?: return null
         if (modelDir == null) {
             // Not on the local disk (e.g. inside an archive): only the model itself can be served.
@@ -135,6 +139,9 @@ internal class ViewerRequestHandler(private val model: VirtualFile) : CefRequest
 
         override fun getResponseHeaders(response: CefResponse, responseLength: IntRef, redirectUrl: StringRef) {
             val res = resource
+            // Cross-origin isolation lets onnxruntime-web use WASM threads (docs/image-to-3d.md).
+            response.setHeaderByName("Cross-Origin-Opener-Policy", "same-origin", true)
+            response.setHeaderByName("Cross-Origin-Embedder-Policy", "require-corp", true)
             if (res == null) {
                 response.status = 404
                 response.mimeType = "text/plain"
