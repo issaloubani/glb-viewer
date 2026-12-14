@@ -26,26 +26,69 @@ let encoder: InferenceSession | undefined, decoder: InferenceSession, isnet: Inf
 
 const session = (file: string, options: InferenceSession.SessionOptions = {}) =>
   ort.InferenceSession.create(AI + file, { executionProviders: [ep], ...options });
+const external = () => ({ externalData: [{ path: 'triplane_q8.onnx.data', data: AI + 'triplane_q8.onnx.data' }] });
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+type Adapter = { info?: unknown; requestAdapterInfo?: () => Promise<unknown> };
+type Gpu = { requestAdapter(options?: unknown): Promise<Adapter | null> };
+
+/** JCEF in IDEs up to 2025.x is Chromium < 127, which has no GPUAdapter.info; ORT 1.31 reads it while creating a session. */
+function polyfillAdapterInfo() {
+  const gpu = (navigator as unknown as { gpu?: Gpu }).gpu;
+  if (!gpu) return;
+  const request = gpu.requestAdapter.bind(gpu);
+  gpu.requestAdapter = async (options) => {
+    const adapter = await request(options);
+    if (adapter && !('info' in adapter)) Object.defineProperty(adapter, 'info', { value: (await adapter.requestAdapterInfo?.()) ?? {} });
+    return adapter;
+  };
+}
+
+/** Some WebGPU implementations load the models but fail to run them (Chromium 122: a kernel pipeline never compiles). */
+async function fallbackToCpu(reason: string) {
+  await Promise.all([encoder?.release(), decoder?.release(), isnet?.release()]);
+  encoder = isnet = undefined;
+  ep = 'wasm';
+  post({ type: 'ep', ep, reason });
+  progress('Loading AI models (CPU)…');
+  encoder = await session('triplane_q8.onnx', external());
+  decoder = await session('decoder.onnx');
+}
+
+/** Runs a GPU step; if WebGPU fails there, switches to CPU and runs it again. */
+async function withFallback<T>(step: () => Promise<T>): Promise<T> {
+  try {
+    return await step();
+  } catch (e) {
+    if (ep !== 'webgpu') throw e;
+    await fallbackToCpu('WebGPU failed: ' + message(e));
+    return step();
+  }
+}
 
 async function loadModels() {
+  polyfillAdapterInfo();
   ort = await import('onnxruntime-web/webgpu');
   ort.env.wasm.wasmPaths = { wasm: AI + 'ort-wasm-simd-threaded.asyncify.wasm' };
   // shortcut: ORT's WASM threads never finish starting inside a Web Worker (session creation hangs, Chrome, ORT 1.31.1),
   // so the CPU path runs single-threaded. WebGPU is unaffected. Revisit if the CPU path is too slow.
   ort.env.wasm.numThreads = 1;
-  const external = { externalData: [{ path: 'triplane_q8.onnx.data', data: AI + 'triplane_q8.onnx.data' }] };
-  let reason = 'WebGPU is not available';
-  if ('gpu' in navigator) {
+  if (!('gpu' in navigator)) {
+    ep = 'wasm';
+    post({ type: 'ep', ep, reason: 'WebGPU is not available' });
+  } else {
     ep = 'webgpu';
     try {
-      encoder = await session('triplane_q8.onnx', external);
+      encoder = await session('triplane_q8.onnx', external());
+      decoder = await session('decoder.onnx');
+      post({ type: 'ep', ep });
+      return;
     } catch (e) {
-      reason = 'WebGPU failed: ' + (e instanceof Error ? e.message : String(e));
       ep = 'wasm';
+      post({ type: 'ep', ep, reason: 'WebGPU failed: ' + message(e) });
     }
   }
-  post({ type: 'ep', ep, reason: ep === 'wasm' ? reason : undefined });
-  encoder ??= await session('triplane_q8.onnx', external);
+  encoder = await session('triplane_q8.onnx', external());
   decoder = await session('decoder.onnx');
 }
 
@@ -129,20 +172,22 @@ async function run({ imageUrl, removeBackground: rmbg, resolution: S }: RunReque
   let src: ImageBitmap | OffscreenCanvas = image;
   if (rmbg && !hasTransparency(pixels(image).data.data)) {
     progress('Removing background…');
-    src = await removeBackground(image);
+    src = await withFallback(() => removeBackground(image));
     lap('Background removal');
   }
   const { tensor, preview } = await preprocess(src);
   post({ type: 'input', image: preview }, [preview]);
 
   progress('Encoding image…');
-  const out = await encoder!.run({ [encoder!.inputNames[0]]: new ort.Tensor('float32', tensor, [1, 3, INPUT, INPUT]) });
-  const T = relayout((await out[encoder!.outputNames[0]].getData()) as Float32Array);
+  const T = await withFallback(async () => {
+    const out = await encoder!.run({ [encoder!.inputNames[0]]: new ort.Tensor('float32', tensor, [1, 3, INPUT, INPUT]) });
+    return relayout((await out[encoder!.outputNames[0]].getData()) as Float32Array);
+  });
   lap('Encoder');
 
   // Coarse-to-fine: a 64³ grid finds the surface, then only cells near it are evaluated at S³.
   const coarse = new Float32Array(COARSE ** 3);
-  await evaluate(T, COARSE, Uint32Array.from({ length: coarse.length }, (_, i) => i), coarse, `Density ${COARSE}³`);
+  await withFallback(() => evaluate(T, COARSE, Uint32Array.from({ length: coarse.length }, (_, i) => i), coarse, `Density ${COARSE}³`));
   const mc = new MarchingCubes(S, new THREE.MeshBasicMaterial(), false, false, 1_500_000);
   mc.isolation = THRESHOLD;
   const todo = refine(coarse, COARSE, activeCells(coarse, COARSE), S, mc.field);
