@@ -27,24 +27,50 @@ const noDefaultDecoders: Plugin = {
   },
 };
 
-// Dev and `vite preview` only: /model/<name> serves fixtures/<name>, like the plugin's request handler.
-function serveFixtures({ middlewares }: ViteDevServer | PreviewServer) {
-  const root = resolve(here, 'fixtures');
-  middlewares.use('/model', (req, res) => {
+// ORT's bundle points at its 28 MB .wasm with new URL(..., import.meta.url), which makes Vite emit it.
+// The plugin serves it from /ai/ (docs/image-to-3d.md) and we set ort.env.wasm.wasmPaths, so hide that URL.
+const noOrtWasm: Plugin = {
+  name: 'no-ort-wasm',
+  enforce: 'pre',
+  transform(code, id) {
+    if (id.includes('onnxruntime-web')) return code.replaceAll('.wasm",import.meta.url', '.wasm",location.href');
+  },
+};
+
+// Dev and `vite preview` only, like the plugin's request handler: /model/<name> serves fixtures/<name>,
+// /ai/<name> serves $GLB_AI_DIR/<name> (the AI files for Image to 3D).
+function serveDir({ middlewares }: ViteDevServer | PreviewServer, route: string, root: string) {
+  middlewares.use(route, (req, res) => {
     const file = resolve(root, decodeURIComponent((req.url ?? '').split('?')[0].slice(1)));
     if (!file.startsWith(root + sep) || !existsSync(file)) {
       res.statusCode = 404;
       res.end('Not found');
       return;
     }
+    if (file.endsWith('.wasm')) res.setHeader('Content-Type', 'application/wasm');
     createReadStream(file).pipe(res);
   });
 }
-const fixtures: Plugin = { name: 'fixtures', apply: 'serve', configureServer: serveFixtures, configurePreviewServer: serveFixtures };
+function serveLocal(server: ViteDevServer | PreviewServer) {
+  serveDir(server, '/model', resolve(here, 'fixtures'));
+  if (process.env.GLB_AI_DIR) serveDir(server, '/ai', resolve(process.env.GLB_AI_DIR));
+}
+const fixtures: Plugin = { name: 'fixtures', apply: 'serve', configureServer: serveLocal, configurePreviewServer: serveLocal };
+
+// Cross-origin isolation, so ORT can use WASM threads. The plugin sends the same headers.
+const isolation = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' };
 
 export default defineConfig(({ command }) => ({
   // IDE: https://glbviewer.local/viewer/ (relative paths). Dev/preview: /viewer/ so ../model/ hits the fixtures route.
   base: command === 'serve' ? '/viewer/' : './',
-  plugins: [noDefaultDecoders, fixtures],
-  build: { chunkSizeWarningLimit: 1000 },
+  plugins: [noDefaultDecoders, noOrtWasm, fixtures],
+  worker: { format: 'es', plugins: () => [noOrtWasm] },
+  // Unbundled in dev, so ORT's threads can re-import its own file through import.meta.url.
+  optimizeDeps: { exclude: ['onnxruntime-web'] },
+  server: { headers: isolation },
+  preview: { headers: isolation },
+  build: {
+    chunkSizeWarningLimit: 1000,
+    rolldownOptions: { input: [resolve(here, 'index.html'), resolve(here, 'generate.html')] },
+  },
 }));
