@@ -51,7 +51,7 @@ GLB Viewer renders models with physically based materials, plays their animation
 **Image to 3D (Beta)**
 
 - Right-click a PNG, JPG or WebP image and choose *Generate 3D Model (Beta)*: a `.glb` is created next to the image
-- Runs on your own GPU (WebGPU, with a slower CPU fallback). The image never leaves your computer
+- Runs on your own GPU (WebGPU) in about 15 seconds. Where the IDE's built-in browser can't use the GPU (for example IDE 2024.2), it runs on the CPU, which takes a few minutes. The image never leaves your computer
 - Needs AI model files (692 MB). They are downloaded once, after you agree, stored locally and reused: no re-download. You can also download them as one pack file and import it with *Tools → GLB Viewer: Import AI Model Pack…*
 - Works best with one object on a plain background. Cloud HD generation is coming soon
 
