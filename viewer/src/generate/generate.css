@@ -1,0 +1,150 @@
+/* Image to 3D page. Colours come from style.css (theme variables). */
+body.generate {
+  flex-direction: row;
+  user-select: text;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 320px;
+  flex: none;
+  padding: 14px;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.side h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.beta {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--on);
+  font-size: 10px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+.side section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.side p,
+.tips {
+  margin: 0;
+}
+
+.tips {
+  padding-left: 16px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.notice {
+  margin: 0;
+  color: var(--fg);
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #e0a030 22%, var(--bg));
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font: inherit;
+  white-space: pre-wrap;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+}
+
+.side button.primary,
+.side button.secondary {
+  height: 28px;
+  padding: 0 12px;
+}
+
+.side button.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.side button.secondary {
+  border: 1px solid var(--line);
+  color: var(--fg);
+}
+
+.side button:disabled {
+  opacity: 0.5;
+}
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+a {
+  color: var(--accent);
+}
+
+.images {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.images figure {
+  margin: 0;
+}
+
+.images img,
+.images canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.images figcaption {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.hint {
+  margin: -4px 0 4px 22px;
+  font-size: 0.9em;
+  line-height: 1.4;
+}

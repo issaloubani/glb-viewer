@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Image to 3D (Beta)</title>
+    <script>
+      // Apply the IDE theme before first paint. Later changes come through window.glbGenerate.setTheme.
+      (() => {
+        const q = new URLSearchParams(location.search), root = document.documentElement;
+        for (const k of ['bg', 'fg']) if (/^[0-9a-f]{6}$/i.test(q.get(k) || '')) root.style.setProperty('--' + k, '#' + q.get(k));
+        root.dataset.theme = q.get('dark') === '0' ? 'light' : 'dark';
+      })();
+    </script>
+    <script type="module" src="./src/generate/main.ts"></script>
+  </head>
+  <body class="generate">
+    <aside class="side">
+      <h1>Image to 3D <span class="beta">Beta</span></h1>
+
+      <section id="setup" hidden>
+        <p>
+          To generate 3D models locally, GLB Viewer needs AI model files (692 MB). They are downloaded once, stored locally on this
+          computer and reused — no re-download. You can also download the model pack as a single file and import it.
+        </p>
+        <div class="row">
+          <button id="download" class="primary">Download models</button>
+          <button id="import" class="secondary">Import pack file…</button>
+        </div>
+        <p id="setup-status" class="muted" role="status"></p>
+      </section>
+
+      <section id="generator" hidden>
+        <div class="images">
+          <figure><img id="source" alt="Source image" /><figcaption>Image</figcaption></figure>
+          <figure><canvas id="input" width="512" height="512" aria-label="Model input"></canvas><figcaption>Model input</figcaption></figure>
+        </div>
+        <fieldset id="options">
+          <label class="check"><input id="rmbg" type="checkbox" checked /> <span id="rmbg-label">Remove background</span></label>
+          <label class="check"><input id="bake" type="checkbox" /> Bake colours into a texture</label>
+          <p class="muted hint">
+            Off: one colour per vertex, blended across each triangle. Smallest file, soft colours.
+            On: paints the colours into a 1–2K image with many colour samples per triangle. Colours come out sharper,
+            including the model's own colour mistakes. Most visible at Preview quality and on striped or printed objects;
+            at High there's little difference. Costs 2–10 s more and a bigger file, and the image is a patchwork of tiny
+            triangles, so it's hard to repaint by hand. Leave it off if you'll repaint the model, only need the shape
+            (3D printing, collision) or want the smallest file.
+          </p>
+          <label class="field">
+            Quality
+            <select id="quality">
+              <option value="128">Preview (fast)</option>
+              <option value="256">High</option>
+              <option disabled>Cloud HD — coming soon</option>
+            </select>
+          </label>
+        </fieldset>
+        <p class="muted">Cloud HD — coming soon. <a href="#" id="notify">Notify me</a></p>
+        <div class="row">
+          <button id="generate" class="primary">Generate</button>
+          <button id="cancel" class="secondary" hidden>Cancel</button>
+          <button id="save" class="primary" hidden>Save .glb</button>
+        </div>
+        <p id="cpu" class="notice" hidden>CPU mode — slower. WebGPU isn't available here.</p>
+        <p id="progress" class="muted" role="status"></p>
+        <pre id="error" class="error" role="alert" hidden></pre>
+        <p id="stats" class="muted"></p>
+        <ul class="tips muted">
+          <li>Use one object on a plain background, with the whole object in frame.</li>
+          <li>Animals and thin parts come out rough.</li>
+          <li>Runs on this computer. The image never leaves it.</li>
+        </ul>
+      </section>
+    </aside>
+    <main id="viewport"></main>
+  </body>
+</html>
