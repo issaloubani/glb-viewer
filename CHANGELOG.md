@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-16
+
 ### Added
 
 - Image to 3D (Beta): right-click a PNG, JPG or WebP image and choose *Generate 3D Model (Beta)* to turn one photo into a full 3D model, back side included. The `.glb` is saved next to the image (never overwriting a file) and opens in the viewer
@@ -77,7 +79,8 @@ Version 1.0.0 is a rewrite. Pro features will arrive in a later version. Everyth
 
 - Initial scaffold created from [IntelliJ Platform Plugin Template](https://github.com/JetBrains/intellij-platform-plugin-template)
 
-[Unreleased]: https://github.com/issaloubani/glb-viewer/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/issaloubani/glb-viewer/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/issaloubani/glb-viewer/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/issaloubani/glb-viewer/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/issaloubani/glb-viewer/compare/0.0.2...1.0.0
 [0.0.2]: https://github.com/issaloubani/glb-viewer/commits/0.0.2
