@@ -8,7 +8,7 @@
 
 - Image to 3D (Beta): right-click a PNG, JPG or WebP image and choose *Generate 3D Model (Beta)* to turn one photo into a full 3D model, back side included. The `.glb` is saved next to the image (never overwriting a file) and opens in the viewer
 - Runs on your own computer: about 15 seconds on the GPU (WebGPU). Where the IDE's built-in browser can't use the GPU (for example IDE 2024.2), it falls back to the CPU, which takes a few minutes. The image is never uploaded
-- Two quality levels: Preview (fast) and High (about 85,000 triangles)
+- Two quality levels: Preview (fast) and High (roughly 85,000 to 160,000 triangles, depending on the object)
 - Background removal for photos; skipped automatically for images that are already transparent
 - Optional *Bake colours into a texture*: sharper colours, most visible at Preview quality and on printed or striped objects, at the cost of a larger file
 - AI model files (692 MB) are downloaded once after you agree, checked, and cached locally for every project. They can also be imported from a single pack file (*Tools → GLB Viewer: Import AI Model Pack…*), and *Tools → GLB Viewer: Delete AI Model Files* removes them
